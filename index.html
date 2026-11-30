@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-11-19a';</script>
+    <script>window.ALPRO_APP_BUILD='2026-11-30a';</script>
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
 
@@ -260,8 +260,8 @@ button.delete-button-art:hover .trash-svg {
         }
 
         .color-yanet { background-color: #fef3c7 !important; color: #92400e !important; }
-        .color-carmen { background-color: #f3e8ff !important; color: #6b21a8 !important; }
-        .color-danna { background-color: #fae8ff !important; color: #86198f !important; }
+        .color-carmen { background-color: #ede9fe !important; color: #4c1d95 !important; }
+        .color-danna { background-color: #fce7f3 !important; color: #9d174d !important; }
         .color-nata-claudia { background-color: #ffedd5 !important; color: #9a3412 !important; }
         .color-gris { background-color: #f1f5f9 !important; color: #475569 !important; }
         .color-especial-dan-susan { background-color: #e0f2fe !important; color: #0369a1 !important; }
@@ -6203,7 +6203,7 @@ tbody.animar-entrada {
   <!-- BLOQUE CENTRAL: COMPACTO Y LIMPIO -->
 <div class="banner-central-welcome">
     <div class="logo-wrapper" id="logoWrapper">
-        <img src="https://raw.githubusercontent.com/D-an13/alpromeh-registro/main/logo.png" alt="ALPROMEH" id="appLogo" class="logo-alpromeh">
+        <img src="https://raw.githubusercontent.com/D-an13/alpromeh-registro/main/logo.png?v=20261130" alt="ALPROMEH" id="appLogo" class="logo-alpromeh">
     </div>
     <div class="frase-row-equipo">
       <button type="button" id="btnFraseEquipoLapiz" title="Escribir frase del equipo" aria-label="Escribir frase del equipo">
@@ -8839,11 +8839,11 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
                     // 🎲 TÓMBOLA DE PREMIOS REBALANCEADA (20 elementos en total - Máximo 7)
                     // Ajustamos las apariciones para eliminar el 8 y potenciar el 7:
                     const bolsaPremios = [
-                        3, 3, 3, 3, 3, 3,       // 30%
-                        4, 4, 4, 4, 4, 4, 4,    // 35%
-                        5, 5, 5, 5, 5,          // 25%
-                        6,                      // 5%
-                        7                       // 5%
+                        3, 3, 3, 3, 3, 3, 3, 3, // 40% → 3
+                        4, 4, 4, 4, 4, 4,       // 30% → 4
+                        5, 5, 5,                // 15% → 5
+                        6,                      // 5%  → 6
+                        7                       // 5%  → 7  (promedio ~3.9)
                     ]; 
                     
                     // Al elegir uno al azar de esta lista, el sistema respetará las probabilidades
@@ -12205,8 +12205,9 @@ async function chequearActualizacionAutomatica() {
 
         if (hashDiff || buildDiff) {
             banner.style.display = 'block';
-            banner.onclick = function () {
+            function alproAplicarUpdate() {
                 try { localStorage.setItem(key, remoteHash); } catch (e2) {}
+                try { sessionStorage.setItem('alpro_just_updated', '1'); } catch (eJ) {}
                 // Recarga fuerte: bypass caché (Service Worker / HTTP)
                 try {
                   if (window.caches && caches.keys) {
@@ -12221,11 +12222,29 @@ async function chequearActualizacionAutomatica() {
                 } else {
                     window.location.href = dest;
                 }
-            };
+            }
+            banner.onclick = alproAplicarUpdate;
             // Teclado accesible
             banner.onkeydown = function (ev) {
-              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); banner.onclick(); }
+              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alproAplicarUpdate(); }
             };
+            // Auto-actualizar si NO están a mitad de una orden (Carmen no toca el banner)
+            try {
+              var ordenEl = document.getElementById('orden');
+              var ocupada = !!(ordenEl && String(ordenEl.value || '').trim().length >= 1);
+              var formAbierto = false;
+              try {
+                var f = document.getElementById('contenedorForm');
+                formAbierto = !!(f && f.classList && f.classList.contains('mostrar-con-animacion'));
+              } catch (eF) {}
+              if (!ocupada && !formAbierto && !window.__alproAutoUpdating) {
+                window.__alproAutoUpdating = true;
+                banner.querySelector('strong') && (banner.querySelector('strong').textContent = 'Actualizando el sistema…');
+                var sub = banner.querySelector('span[style*="margin-top"]');
+                if (sub) sub.textContent = 'Cargando la última versión (no hace falta tocar nada)';
+                setTimeout(alproAplicarUpdate, 2200);
+              }
+            } catch (eAuto) {}
         } else {
             banner.style.display = 'none';
             banner.onclick = null;
@@ -12239,6 +12258,19 @@ async function chequearActualizacionAutomatica() {
 }
 
 setInterval(chequearActualizacionAutomatica, 180000);
+// Aviso suave tras auto-update (una sola vez)
+try {
+  if (sessionStorage.getItem('alpro_just_updated') === '1') {
+    sessionStorage.removeItem('alpro_just_updated');
+    setTimeout(function () {
+      try {
+        if (typeof showToast === 'function') showToast('✅ Sistema actualizado a la última versión');
+        else if (typeof window.notify === 'function') window.notify('Sistema actualizado', '✅', 4000, 'ok');
+      } catch (eT) {}
+    }, 1600);
+  }
+} catch (eUp) {}
+
 setTimeout(chequearActualizacionAutomatica, 8000);
 
 if (typeof renderizarTiendaAlpro === "function") renderizarTiendaAlpro();
@@ -12793,7 +12825,7 @@ function ejecutarImpresionPedidoFisico(datos) {
                 <tr>
                     <td style="vertical-align: middle; width: 25%;">
                         <h1 class="texto-titulo-print" style="margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 0.5px; color: #000000;">ALPROMEH</h1>
-                        <img class="logo-oficial-print" src="https://raw.githubusercontent.com/D-an13/alpromeh-registro/main/logo.png" alt="Logo ALPROMEH">
+                        <img class="logo-oficial-print" src="https://raw.githubusercontent.com/D-an13/alpromeh-registro/main/logo.png?v=20261130" alt="Logo ALPROMEH">
                     </td>
                     <td style="vertical-align: middle; width: 75%; font-size: 10px; font-weight: bold; color: #000000; line-height: 1.4; text-align: right;">
                         <div style="display: inline-block; text-align: right;">
