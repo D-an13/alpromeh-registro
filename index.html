@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-02b';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-04a';</script>
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
 
@@ -9027,6 +9027,11 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
         articulosPedidoActual = [];
         try { if (typeof window.alproBorradorLimpiar === 'function') window.alproBorradorLimpiar(); } catch (eBor) {}
         if (typeof renderizarTablaArticulos === "function") renderizarTablaArticulos();
+        try {
+          setTimeout(function () {
+            if (typeof window.alproIntentarUpdatePendiente === 'function') window.alproIntentarUpdatePendiente();
+          }, 900);
+        } catch (eUpd) {}
 
         // 🛡️ Quitar required fantasma del NOG (evita bloqueo silencioso del siguiente guardado)
         const nogClear = document.getElementById('nogInput');
@@ -12336,15 +12341,42 @@ async function chequearActualizacionAutomatica() {
             window.__alproPendingUpdate = { remoteHash: remoteHash, base: base, key: key };
 
             function alproRegistroEnCurso() {
-              var ordenEl = document.getElementById('orden');
-              var ocupada = !!(ordenEl && String(ordenEl.value || '').trim().length >= 1);
-              var formAbierto = false;
+              // Solo en curso si hay N° de orden (el form puede quedar abierto para la siguiente OC)
               try {
-                var f = document.getElementById('contenedorForm');
-                formAbierto = !!(f && f.classList && f.classList.contains('mostrar-con-animacion'));
-              } catch (eF) {}
-              return ocupada || formAbierto;
+                var ordenEl = document.getElementById('orden');
+                if (ordenEl && String(ordenEl.value || '').trim().length >= 1) return true;
+              } catch (e1) {}
+              try {
+                if (typeof pasoActual === 'number' && pasoActual >= 2) {
+                  var inst = document.getElementById('institucion');
+                  if (inst && String(inst.value || '').trim().length >= 1) return true;
+                  if (typeof articulosPedidoActual !== 'undefined' && articulosPedidoActual && articulosPedidoActual.length) return true;
+                }
+              } catch (e2) {}
+              return false;
             }
+
+            window.alproIntentarUpdatePendiente = function () {
+              try {
+                if (window.__alproAutoUpdating) return;
+                if (!window.__alproPendingUpdate) return;
+                if (alproRegistroEnCurso()) return;
+                if (window.__alproUpdateWatch) {
+                  clearInterval(window.__alproUpdateWatch);
+                  window.__alproUpdateWatch = null;
+                }
+                var ban = document.getElementById('update-banner');
+                if (ban && ban.classList.contains('alpro-upd-wait')) {
+                  ban.classList.add('alpro-upd-exit');
+                  setTimeout(function () {
+                    ban.classList.remove('alpro-upd-exit');
+                    alproMostrarBateriaYActualizar();
+                  }, 380);
+                } else {
+                  alproMostrarBateriaYActualizar();
+                }
+              } catch (eP) {}
+            };
 
             function alproAplicarUpdate() {
                 var p = window.__alproPendingUpdate || {};
@@ -12429,14 +12461,24 @@ async function chequearActualizacionAutomatica() {
                 if (!alproRegistroEnCurso()) {
                   clearInterval(window.__alproUpdateWatch);
                   window.__alproUpdateWatch = null;
-                  // Salida suave del aviso → batería → actualizar
                   banner.classList.add('alpro-upd-exit');
                   setTimeout(function () {
                     banner.classList.remove('alpro-upd-exit');
                     alproMostrarBateriaYActualizar();
                   }, 380);
                 }
-              }, 1200);
+              }, 1000);
+              if (!window.__alproUpdateInputHook) {
+                window.__alproUpdateInputHook = true;
+                document.addEventListener('input', function (ev) {
+                  if (!ev.target || ev.target.id !== 'orden') return;
+                  if (window.__alproPendingUpdate && !window.__alproAutoUpdating) {
+                    setTimeout(function () {
+                      if (typeof window.alproIntentarUpdatePendiente === 'function') window.alproIntentarUpdatePendiente();
+                    }, 400);
+                  }
+                });
+              }
             }
 
             try {
