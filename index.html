@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-04a';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-04c';</script>
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
 
@@ -10401,12 +10401,66 @@ function lanzarConfetti() {
   var PET_WALK_COOLDOWN_MS = 3 * 60 * 1000;
 
   /** Todas las skins: mira der → camina fuera → 3s fuera → vuelve mirando izq → frase */
+  function mascotaResetPaseoVisual(av) {
+    av = av || document.getElementById('hamsterAvatar');
+    if (!av) return;
+    try {
+      av.classList.remove(
+        'hamster-walk-out', 'hamster-walk-in', 'hamster-walk-in-fast',
+        'hamster-look-left', 'hamster-look-right', 'hamster-look-bubble'
+      );
+      av.style.animation = '';
+      av.style.opacity = '';
+      av.style.transform = '';
+      av.style.visibility = '';
+      av.style.pointerEvents = '';
+    } catch (e) {}
+  }
+
+  /** Recovery si el paseo dejó la mascota invisible o flags trabados */
+  function mascotaRecuperarSiTraba() {
+    try {
+      var av = document.getElementById('hamsterAvatar');
+      if (!av) return;
+      var op = window.getComputedStyle(av).opacity;
+      var stuckFlags = !!(window.__petPaseoActivo || window.__petAnimBusy);
+      var invisible = (op === '0' || av.style.opacity === '0');
+      var hasWalkClass = av.classList.contains('hamster-walk-out') ||
+        av.classList.contains('hamster-walk-in') ||
+        av.classList.contains('hamster-walk-in-fast');
+      // Si está invisible y NO hay paseo activo → recovery inmediato
+      if (invisible && !window.__petPaseoActivo) {
+        mascotaResetPaseoVisual(av);
+        window.__petAnimBusy = false;
+        try { aplicarRespiracionSkin(av); } catch (eB) {}
+        return;
+      }
+      // Paseo activo demasiado tiempo (>18s) → forzar fin
+      if (window.__petPaseoActivo && window.__petWalkStartedAt &&
+          (Date.now() - window.__petWalkStartedAt > 18000)) {
+        window.__petPaseoSkipFrase = true;
+        window.__petNotifyPendiente = null;
+        clearTimeout(window.__petPaseoAwayT);
+        clearTimeout(av._walkOutT);
+        clearTimeout(av._walkInT);
+        clearTimeout(av._walkLookT);
+        mascotaResetPaseoVisual(av);
+        window.__petPaseoActivo = false;
+        window.__petAnimBusy = false;
+        try { aplicarRespiracionSkin(av); } catch (eB2) {}
+      }
+    } catch (eR) {}
+  }
+
   function mascotaPaseoGalletas() {
     var av = document.getElementById('hamsterAvatar');
     if (!av || window.__petAnimBusy || window.__petPaseoActivo) return;
+    if (window.__alproAutoUpdating) return;
+    if (document.hidden) return;
     var now = Date.now();
     if (window.__petWalkAt && now - window.__petWalkAt < PET_WALK_COOLDOWN_MS) return;
     window.__petWalkAt = now;
+    window.__petWalkStartedAt = now;
     window.__petPaseoActivo = true;
     window.__petPaseoSkipFrase = false;
     var hadBreathe = av.classList.contains('hamster-breathe') || av.classList.contains('hamster-breathe-squish');
@@ -10415,23 +10469,23 @@ function lanzarConfetti() {
     clearTimeout(window.__petPaseoAwayT);
     clearTimeout(av._walkOutT);
     clearTimeout(av._walkInT);
+    clearTimeout(av._walkLookT);
 
     function limpiarWalk() {
-      try {
-        av.classList.remove(
-          'hamster-walk-out', 'hamster-walk-in', 'hamster-walk-in-fast',
-          'hamster-look-left', 'hamster-look-right', 'hamster-look-bubble'
-        );
-        av.style.animation = '';
-        av.style.opacity = '';
-        av.style.transform = '';
-      } catch (e) {}
+      mascotaResetPaseoVisual(av);
     }
 
     function finPaseo(mostrarFrase) {
+      clearTimeout(window.__petPaseoAwayT);
+      clearTimeout(av._walkOutT);
+      clearTimeout(av._walkInT);
+      clearTimeout(av._walkLookT);
+      try { av.removeEventListener('animationend', onOut); } catch (e0) {}
+      try { av.removeEventListener('animationend', onInSafe); } catch (e1) {}
       limpiarWalk();
       window.__petPaseoActivo = false;
       window.__petAnimBusy = false;
+      window.__petWalkStartedAt = 0;
       if (hadBreathe) {
         try { aplicarRespiracionSkin(av); } catch (e2) {}
       }
@@ -10450,7 +10504,6 @@ function lanzarConfetti() {
         return;
       }
       if (mostrarFrase && !window.__petPaseoSkipFrase) {
-        // No repetir las últimas 5 frases del paseo
         if (!window.__petWalkRecent) window.__petWalkRecent = [];
         var poolW = WALK_AWAY_PHRASES.filter(function (ph) {
           return window.__petWalkRecent.indexOf(ph.text) === -1;
@@ -10469,50 +10522,77 @@ function lanzarConfetti() {
       window.__petPaseoSkipFrase = false;
     }
 
+    var onInSafe = null;
+
     function entrar(rapido) {
+      clearTimeout(av._walkLookT);
+      clearTimeout(av._walkOutT);
+      clearTimeout(window.__petPaseoAwayT);
+      try { av.removeEventListener('animationend', onOut); } catch (e0) {}
       limpiarWalk();
+      // Forzar visible antes de animar entrada
+      av.style.opacity = '1';
       void av.offsetWidth;
-      // Mirada a la izquierda al regresar
       av.classList.add('hamster-look-left');
       av.classList.add(rapido ? 'hamster-walk-in-fast' : 'hamster-walk-in');
-      function onIn(ev) {
+      onInSafe = function(ev) {
         if (ev && ev.target !== av) return;
         if (ev && ev.animationName && String(ev.animationName).indexOf('hamsterWalkIn') === -1) return;
-        av.removeEventListener('animationend', onIn);
+        try { av.removeEventListener('animationend', onInSafe); } catch (eR) {}
         clearTimeout(av._walkInT);
         try { av.classList.remove('hamster-look-left'); } catch (eL) {}
         finPaseo(!rapido);
-      }
-      av.addEventListener('animationend', onIn);
+      };
+      av.addEventListener('animationend', onInSafe);
       clearTimeout(av._walkInT);
+      // Safety: si animationend no dispara, igual terminar
       av._walkInT = setTimeout(function() {
-        try { av.removeEventListener('animationend', onIn); } catch (e3) {}
+        try { av.removeEventListener('animationend', onInSafe); } catch (e3) {}
         try { av.classList.remove('hamster-look-left'); } catch (eL2) {}
         finPaseo(!rapido);
-      }, rapido ? 600 : 1350);
+      }, rapido ? 700 : 1500);
     }
 
-    // API: sistema necesita a la mascota → vuelve rápido (sin cortar a feo)
+    // API: sistema necesita a la mascota → vuelve rápido sin frase de paseo
     window.__petCancelarPaseoRapido = function() {
-      if (!window.__petPaseoActivo) return;
+      if (!window.__petPaseoActivo) {
+        // Igual limpiar visual por si quedó opacity 0
+        mascotaResetPaseoVisual(av);
+        window.__petAnimBusy = false;
+        return;
+      }
       window.__petPaseoSkipFrase = true;
       clearTimeout(window.__petPaseoAwayT);
       clearTimeout(av._walkOutT);
       clearTimeout(av._walkInT);
+      clearTimeout(av._walkLookT);
       try { av.removeEventListener('animationend', onOut); } catch (e0) {}
+      try { av.removeEventListener('animationend', onInSafe); } catch (e1) {}
+      // Si aún ni salió (solo mirando), cerrar sin animación de vuelta
+      if (!av.classList.contains('hamster-walk-out') && av.style.opacity !== '0') {
+        finPaseo(false);
+        return;
+      }
       entrar(true);
     };
 
     function onOut(ev) {
       if (ev && ev.target !== av) return;
       if (ev && ev.animationName && String(ev.animationName).indexOf('hamsterWalkOut') === -1) return;
-      av.removeEventListener('animationend', onOut);
+      try { av.removeEventListener('animationend', onOut); } catch (eR) {}
       clearTimeout(av._walkOutT);
+      if (!window.__petPaseoActivo) {
+        // Cancelaron mientras salía → no dejar opacity 0
+        mascotaResetPaseoVisual(av);
+        return;
+      }
       av.style.opacity = '0';
-      // ~3 s fuera de pantalla
       clearTimeout(window.__petPaseoAwayT);
       window.__petPaseoAwayT = setTimeout(function() {
-        if (!window.__petPaseoActivo) return;
+        if (!window.__petPaseoActivo) {
+          mascotaResetPaseoVisual(av);
+          return;
+        }
         entrar(false);
       }, 3000);
     }
@@ -10524,10 +10604,14 @@ function lanzarConfetti() {
       'hamster-float', 'hamster-spin-cw', 'hamster-spin-ccw',
       'hamster-walk-out', 'hamster-walk-in', 'hamster-walk-in-fast', 'hamster-hover-sway'
     );
-    // Mira un poco a la derecha y sale caminando
+    av.style.opacity = '1';
     av.classList.add('hamster-look-right');
     clearTimeout(av._walkLookT);
     av._walkLookT = setTimeout(function() {
+      if (!window.__petPaseoActivo) {
+        mascotaResetPaseoVisual(av);
+        return;
+      }
       try { av.classList.remove('hamster-look-right'); } catch (e) {}
       void av.offsetWidth;
       av.classList.add('hamster-walk-out');
@@ -10535,17 +10619,33 @@ function lanzarConfetti() {
       clearTimeout(av._walkOutT);
       av._walkOutT = setTimeout(function() {
         try { av.removeEventListener('animationend', onOut); } catch (e4) {}
+        if (!window.__petPaseoActivo) {
+          mascotaResetPaseoVisual(av);
+          return;
+        }
         av.style.opacity = '0';
         clearTimeout(window.__petPaseoAwayT);
         window.__petPaseoAwayT = setTimeout(function() {
-          if (!window.__petPaseoActivo) return;
+          if (!window.__petPaseoActivo) {
+            mascotaResetPaseoVisual(av);
+            return;
+          }
           entrar(false);
         }, 3000);
       }, 1650);
     }, 380);
   }
+
   // Test en consola: window.__petWalkAt=0; window.mascotaPaseoGalletas();
   window.mascotaPaseoGalletas = mascotaPaseoGalletas;
+  // Si vuelven a la pestaña y la mascota quedó invisible, recuperar
+  document.addEventListener('visibilitychange', function alproPetVisRec() {
+    if (!document.hidden) {
+      try { mascotaRecuperarSiTraba(); } catch (e) {}
+    }
+  });
+  window.mascotaRecuperarSiTraba = mascotaRecuperarSiTraba;
+  window.mascotaResetPaseoVisual = mascotaResetPaseoVisual;
 
   function mascotaReaccionPorMood(mood) {
     if (window.__petAnimBusy) {
@@ -10580,6 +10680,12 @@ function lanzarConfetti() {
           window.__hamsterVidaT = setTimeout(idleTick, nextIdleDelay());
           return;
         }
+        if (window.__alproAutoUpdating) {
+          window.__hamsterVidaT = setTimeout(idleTick, 2500);
+          return;
+        }
+        // Auto-recovery si el paseo dejó la mascota invisible
+        try { mascotaRecuperarSiTraba(); } catch (eRec) {}
         var menu = document.getElementById('hamsterSkinMenu');
         if (menu && menu.classList.contains('visible')) {
           window.__hamsterVidaT = setTimeout(idleTick, nextIdleDelay());
@@ -10646,6 +10752,11 @@ function lanzarConfetti() {
     duration = typeof duration === "number" ? duration : 4000;
     kind = kind || "ok";
     const mood = extras.mood || "normal";
+
+    // Durante auto-update no mostrar tips (la recarga corta el globo a la mitad)
+    if (window.__alproAutoUpdating && !extras.forceDuringUpdate) {
+      return;
+    }
 
     // Si está de paseo y NO es la frase del paseo: prioridad sistema → vuelve rápido y luego avisa
     if (window.__petPaseoActivo && !extras.fromWalk) {
@@ -12404,6 +12515,20 @@ async function chequearActualizacionAutomatica() {
             function alproMostrarBateriaYActualizar() {
               if (window.__alproAutoUpdating) return;
               window.__alproAutoUpdating = true;
+              // Silenciar mascota: no paseo/tip a mitad de la recarga
+              try {
+                window.__petPaseoSkipFrase = true;
+                window.__petNotifyPendiente = null;
+                if (typeof window.__petCancelarPaseoRapido === 'function') window.__petCancelarPaseoRapido();
+                if (typeof window.mascotaResetPaseoVisual === 'function') window.mascotaResetPaseoVisual();
+                window.__petPaseoActivo = false;
+                window.__petAnimBusy = false;
+                var bub = document.getElementById('hamsterBubble');
+                if (bub) {
+                  bub.classList.remove('visible');
+                  bub.style.cursor = '';
+                }
+              } catch (eSil) {}
               if (window.__alproUpdateWatch) {
                 clearInterval(window.__alproUpdateWatch);
                 window.__alproUpdateWatch = null;
