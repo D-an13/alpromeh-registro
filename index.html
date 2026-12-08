@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-04c';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-08c';</script>
+    <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;600;700&family=Josefin+Sans:wght@400;600;700&family=Lexend:wght@400;600;700&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
 
@@ -153,7 +157,7 @@ button.delete-button-art:hover .trash-svg {
             animation: none !important;
         }
 
-        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-body); color: var(--text-main); padding: 15px; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        body { font-family: var(--font-ui, 'Segoe UI', system-ui, sans-serif); background-color: var(--bg-body); color: var(--text-main); padding: 15px; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
 
 /* —— Presencia: flotante, pro, sin empujar layout —— */
 #alproPresenciaBar {
@@ -1055,6 +1059,90 @@ th { background: var(--primary); color: white; text-transform: uppercase; }
   color: #94a3b8;
   line-height: 1.35;
 }
+
+/* ========== FUENTES COMPRABLES (UI + impresión) ========== */
+:root {
+  --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-frase: 'Poppins', system-ui, sans-serif; /* frase de arriba: original histórico */
+  --font-print: Arial, Helvetica, sans-serif;
+}
+/* Sistema — 8 estilos bien distintos (legibles en mayúsculas/minúsculas)
+   Al comprar, la frase de arriba también cambia (--font-frase). */
+html[data-font-ui="poppins"] { --font-ui: 'Poppins', system-ui, sans-serif; --font-frase: 'Poppins', system-ui, sans-serif; }
+html[data-font-ui="inter"] { --font-ui: 'Inter', system-ui, sans-serif; --font-frase: 'Inter', system-ui, sans-serif; }
+html[data-font-ui="nunito"] { --font-ui: 'Nunito', system-ui, sans-serif; --font-frase: 'Nunito', system-ui, sans-serif; }
+html[data-font-ui="fredoka"] { --font-ui: 'Fredoka', system-ui, sans-serif; --font-frase: 'Fredoka', system-ui, sans-serif; }
+html[data-font-ui="space"] { --font-ui: 'Space Grotesk', system-ui, sans-serif; --font-frase: 'Space Grotesk', system-ui, sans-serif; }
+html[data-font-ui="playfair"] { --font-ui: 'Playfair Display', Georgia, serif; --font-frase: 'Playfair Display', Georgia, serif; }
+html[data-font-ui="lexend"] { --font-ui: 'Lexend', system-ui, sans-serif; --font-frase: 'Lexend', system-ui, sans-serif; }
+html[data-font-ui="outfit"] { --font-ui: 'Outfit', system-ui, sans-serif; --font-frase: 'Outfit', system-ui, sans-serif; }
+
+/* Impresión — solo #seccion-impresion-exclusiva */
+html[data-font-print="arial"] #seccion-impresion-exclusiva,
+html[data-font-print="arial"] #seccion-impresion-exclusiva * { font-family: Arial, Helvetica, sans-serif !important; }
+html[data-font-print="roboto"] #seccion-impresion-exclusiva,
+html[data-font-print="roboto"] #seccion-impresion-exclusiva * { font-family: 'Roboto', Arial, Helvetica, sans-serif !important; }
+html[data-font-print="source"] #seccion-impresion-exclusiva,
+html[data-font-print="source"] #seccion-impresion-exclusiva * { font-family: 'Source Sans 3', Arial, Helvetica, sans-serif !important; }
+html[data-font-print="georgia"] #seccion-impresion-exclusiva,
+html[data-font-print="georgia"] #seccion-impresion-exclusiva * { font-family: Georgia, 'Times New Roman', Times, serif !important; }
+html[data-font-print="plex"] #seccion-impresion-exclusiva,
+html[data-font-print="plex"] #seccion-impresion-exclusiva * { font-family: 'IBM Plex Sans', Arial, Helvetica, sans-serif !important; }
+html[data-font-print="merriweather"] #seccion-impresion-exclusiva,
+html[data-font-print="merriweather"] #seccion-impresion-exclusiva * { font-family: 'Merriweather', Georgia, serif !important; }
+html[data-font-print="lora"] #seccion-impresion-exclusiva,
+html[data-font-print="lora"] #seccion-impresion-exclusiva * { font-family: 'Lora', Georgia, serif !important; }
+html[data-font-print="josefin"] #seccion-impresion-exclusiva,
+html[data-font-print="josefin"] #seccion-impresion-exclusiva * { font-family: 'Josefin Sans', Arial, Helvetica, sans-serif !important; }
+@media print {
+  html[data-font-print="arial"] #seccion-impresion-exclusiva,
+  html[data-font-print="arial"] #seccion-impresion-exclusiva * { font-family: Arial, Helvetica, sans-serif !important; }
+  html[data-font-print="roboto"] #seccion-impresion-exclusiva,
+  html[data-font-print="roboto"] #seccion-impresion-exclusiva * { font-family: 'Roboto', Arial, Helvetica, sans-serif !important; }
+  html[data-font-print="source"] #seccion-impresion-exclusiva,
+  html[data-font-print="source"] #seccion-impresion-exclusiva * { font-family: 'Source Sans 3', Arial, Helvetica, sans-serif !important; }
+  html[data-font-print="georgia"] #seccion-impresion-exclusiva,
+  html[data-font-print="georgia"] #seccion-impresion-exclusiva * { font-family: Georgia, 'Times New Roman', Times, serif !important; }
+  html[data-font-print="plex"] #seccion-impresion-exclusiva,
+  html[data-font-print="plex"] #seccion-impresion-exclusiva * { font-family: 'IBM Plex Sans', Arial, Helvetica, sans-serif !important; }
+  html[data-font-print="merriweather"] #seccion-impresion-exclusiva,
+  html[data-font-print="merriweather"] #seccion-impresion-exclusiva * { font-family: 'Merriweather', Georgia, serif !important; }
+  html[data-font-print="lora"] #seccion-impresion-exclusiva,
+  html[data-font-print="lora"] #seccion-impresion-exclusiva * { font-family: 'Lora', Georgia, serif !important; }
+  html[data-font-print="josefin"] #seccion-impresion-exclusiva,
+  html[data-font-print="josefin"] #seccion-impresion-exclusiva * { font-family: 'Josefin Sans', Arial, Helvetica, sans-serif !important; }
+}
+.tienda-font-aa {
+  font-size: 32px !important;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: #0f172a !important;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-synthesis: none;
+}
+.tienda-aa-poppins { font-family: 'Poppins', system-ui, sans-serif !important; }
+.tienda-aa-inter { font-family: 'Inter', system-ui, sans-serif !important; }
+.tienda-aa-nunito { font-family: 'Nunito', system-ui, sans-serif !important; }
+.tienda-aa-fredoka { font-family: 'Fredoka', system-ui, sans-serif !important; }
+.tienda-aa-space { font-family: 'Space Grotesk', system-ui, sans-serif !important; }
+.tienda-aa-playfair { font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; }
+.tienda-aa-lexend { font-family: 'Lexend', system-ui, sans-serif !important; }
+.tienda-aa-outfit { font-family: 'Outfit', system-ui, sans-serif !important; }
+.tienda-aa-arial { font-family: Arial, Helvetica, sans-serif !important; }
+.tienda-aa-roboto { font-family: 'Roboto', Arial, sans-serif !important; }
+.tienda-aa-source { font-family: 'Source Sans 3', Arial, sans-serif !important; }
+.tienda-aa-georgia { font-family: Georgia, 'Times New Roman', serif !important; font-style: italic; }
+.tienda-aa-plex { font-family: 'IBM Plex Sans', Arial, sans-serif !important; }
+.tienda-aa-merriweather { font-family: 'Merriweather', Georgia, serif !important; }
+.tienda-aa-lora { font-family: 'Lora', Georgia, serif !important; font-style: italic; }
+.tienda-aa-josefin { font-family: 'Josefin Sans', Arial, sans-serif !important; letter-spacing: 0.06em; }
+
+
+
 /* ========== PERSONALIZACIÓN UX (tienda · inventario clic derecho) ========== */
 html.alpro-pref-on .contenedor { border-top-color: var(--primary) !important; }
 /* Solo en pantalla: no teñir encabezados al imprimir hoja de pedido */
@@ -1630,39 +1718,161 @@ body:has(.banner-historico:not([style*="display: none"]):not([style*="display:no
     to { opacity: 0; transform: translateY(-20px) scale(0.98); }
 }
 
-/* --- ESTILOS DE PASTILLAS DE CONTADORES --- */
-        .contenedor-pastillas {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-        .pastilla {
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 0.82rem;
-            font-weight: bold;
-            font-family: sans-serif;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            transition: all 0.3s ease;
-        }
-/* Colores de las pastillas (Fondo y Texto según tus temas) */
-.p-urgente { background-color: var(--bg-p-urgente); color: var(--text-p-urgente); }
-.p-hoy { background-color: var(--bg-p-hoy); color: var(--text-p-hoy); }
-.p-listos { background-color: var(--bg-p-listas); color: var(--text-p-listas); }
 
-/* Ajuste fino para que los puntitos queden perfectos */
-.punto-color {
-    font-size: 1.5rem; 
-    line-height: 0;
-    margin-top: -1px;
+/* --- KPI pastillas estilo Compañero + colores soft --- */
+.contenedor-pastillas {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  align-items: center;
 }
-.pt-urgente { color: #dc2626; } /* Rojo */
-.pt-hoy { color: #2563eb; }     /* Azul */
+.pastilla-kpi {
+  --kpi-c: #64748b;
+  --kpi-bg: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: none;
+  border-radius: 50px;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+  max-width: 40px;
+  transition:
+    max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.28s ease,
+    padding 0.28s ease,
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.18s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  background: var(--kpi-bg);
+  color: var(--kpi-c);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: middle;
+}
+.pastilla-kpi .kpi-sign {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pastilla-kpi .kpi-sign svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.pastilla-kpi .kpi-sign svg path,
+.pastilla-kpi .kpi-sign svg circle,
+.pastilla-kpi .kpi-sign svg polyline,
+.pastilla-kpi .kpi-sign svg line,
+.pastilla-kpi .kpi-sign svg rect,
+.pastilla-kpi .kpi-sign svg polygon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pastilla-kpi .kpi-text {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.pastilla-kpi .kpi-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.pastilla-kpi .kpi-label {
+  font-weight: 600;
+  font-size: 0.75rem;
+  opacity: 0.95;
+}
+.pastilla-kpi:hover,
+.pastilla-kpi:focus-visible {
+  max-width: 240px;
+  gap: 8px;
+  padding: 0 14px 0 10px;
+  box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--kpi-c) 30%, transparent);
+  transform: translateY(-1px);
+}
+.pastilla-kpi:hover .kpi-text,
+.pastilla-kpi:focus-visible .kpi-text {
+  max-width: 190px;
+  opacity: 1;
+}
+/* Colores soft: mes azul · vs verde/rojo · líder naranja · despachadas morado */
+.pastilla-kpi.kpi-mes {
+  --kpi-c: #1e40af;
+  --kpi-bg: #dbeafe;
+}
+.pastilla-kpi.kpi-vs {
+  --kpi-c: #475569;
+  --kpi-bg: #f1f5f9;
+}
+.pastilla-kpi.kpi-vs.neg {
+  --kpi-c: #991b1b;
+  --kpi-bg: #fee2e2;
+}
+.pastilla-kpi.kpi-vs.pos {
+  --kpi-c: #166534;
+  --kpi-bg: #dcfce7;
+}
+.pastilla-kpi.kpi-lider {
+  --kpi-c: #9a3412;
+  --kpi-bg: #ffedd5;
+}
+.pastilla-kpi.kpi-desp {
+  --kpi-c: #5b21b6;
+  --kpi-bg: #ede9fe;
+}
+[data-theme="dark"] .pastilla-kpi.kpi-mes {
+  --kpi-c: #93c5fd; --kpi-bg: rgba(59, 130, 246, 0.2);
+}
+[data-theme="dark"] .pastilla-kpi.kpi-vs {
+  --kpi-c: #cbd5e1; --kpi-bg: rgba(100, 116, 139, 0.25);
+}
+[data-theme="dark"] .pastilla-kpi.kpi-vs.neg {
+  --kpi-c: #fca5a5; --kpi-bg: rgba(239, 68, 68, 0.2);
+}
+[data-theme="dark"] .pastilla-kpi.kpi-vs.pos {
+  --kpi-c: #86efac; --kpi-bg: rgba(16, 185, 129, 0.2);
+}
+[data-theme="dark"] .pastilla-kpi.kpi-lider {
+  --kpi-c: #fdba74; --kpi-bg: rgba(245, 158, 11, 0.2);
+}
+[data-theme="dark"] .pastilla-kpi.kpi-desp {
+  --kpi-c: #c4b5fd; --kpi-bg: rgba(139, 92, 246, 0.22);
+}
+.pastilla { }
+.p-urgente, .p-hoy, .p-listos { }
+.punto-color { font-size: 1.5rem; line-height: 0; margin-top: -1px; }
+
+
 
 /* Animaciones de Zoom para el Modal */
 .modal-animacion-zoom {
@@ -5203,9 +5413,9 @@ body.dark-mode .themeToggle-container {
 .frase-inspiradora {
     margin: 6px 0 10px 0;
     padding: 0;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 15px;
-    font-family: "Poppins", sans-serif;
+    font-family: var(--font-frase, 'Poppins', system-ui, sans-serif);
     font-style: normal;
     text-align: center;
     line-height: 1.4;
@@ -6363,16 +6573,31 @@ tbody.animar-entrada {
     <div id="fraseReaccionesBar" class="frase-reacciones-bar" aria-live="polite"></div>
 </div>
 
-    <!-- MANTENEMOS TUS PASTILLAS ORIGINALES -->
-    <div class="contenedor-pastillas">
-        <span class="pastilla p-urgente">
-            <span class="punto-color pt-urgente">•</span> Urgentes: <span id="count-atrasadas">38</span>
+        <!-- KPI mes (mismo criterio que DASHBOARD de Sheets) -->
+    <div class="contenedor-pastillas" id="kpiMesPastillas">
+        <span class="pastilla-kpi kpi-mes" tabindex="0">
+            <span class="kpi-sign" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            </span>
+            <span class="kpi-text"><span class="kpi-num" id="kpi-mes-total">—</span><span class="kpi-label">Órdenes Este Mes</span></span>
         </span>
-        <span class="pastilla p-hoy">
-            <span class="punto-color pt-hoy">•</span> Hoy: <span id="count-hoy">0</span>
+        <span class="pastilla-kpi kpi-vs" tabindex="0">
+            <span class="kpi-sign" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+            <span class="kpi-text"><span class="kpi-num" id="kpi-mes-vs">—</span><span class="kpi-label">VS. Mes Anterior</span></span>
         </span>
-        <span class="pastilla p-listos">
-            <span class="punto-color pt-listos">•</span> Listas: <span id="count-listos">0</span>
+        <span class="pastilla-kpi kpi-lider" tabindex="0">
+            <span class="kpi-sign" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><path d="M12 12v3"/></svg>
+            </span>
+            <span class="kpi-text"><span class="kpi-num" id="kpi-mes-lider">—</span><span class="kpi-label">Líder del Mes</span></span>
+        </span>
+        <span class="pastilla-kpi kpi-desp" tabindex="0">
+            <span class="kpi-sign" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            <span class="kpi-text"><span class="kpi-num" id="kpi-mes-desp">—</span><span class="kpi-label">Despachadas</span></span>
         </span>
     </div>
 
@@ -11719,7 +11944,9 @@ SKIN_SVG.slime =
     density: 'alpro_pref_density',
     bg: 'alpro_pref_bg',
     frase: 'alpro_pref_frase',
-    filaEstilos: 'alpro_pref_fila_estilos'
+    filaEstilos: 'alpro_pref_fila_estilos',
+    fontUi: 'alpro_pref_font_ui',
+    fontPrint: 'alpro_pref_font_print'
   };
 
   function reclamados() {
@@ -12022,6 +12249,16 @@ SKIN_SVG.slime =
       notifyPref(val === 'default' || val === 'original' ? 'Fondo original' : ('Fondo: ' + (pref.nombre || val)), '🖼️');
       return;
     }
+    if (key === 'font_ui') {
+      aplicarAttr('data-font-ui', val, LS.fontUi);
+      notifyPref(val === 'default' || !val ? 'Fuente del sistema: original' : ('Fuente del sistema: ' + (pref.nombre || val)), '🔤');
+      return;
+    }
+    if (key === 'font_print') {
+      aplicarAttr('data-font-print', val, LS.fontPrint);
+      notifyPref(val === 'default' || !val ? 'Fuente de impresión: original' : ('Fuente de impresión: ' + (pref.nombre || val)), '🖨️');
+      return;
+    }
     if (key === 'saludo') {
       localStorage.setItem(LS.saludo, 'on');
       var nom = pedirTexto('¿Cómo te llama la mascota? (máx. 67 caracteres)', localStorage.getItem(LS.nombre) || '');
@@ -12077,6 +12314,12 @@ SKIN_SVG.slime =
       if (typeof window.playFraseStyleWow === 'function') window.playFraseStyleWow();
       if (typeof window.playAlproFx === 'function') window.playAlproFx('frase');
       notifyPref(value === 'default' ? 'Frase original' : 'Estilo de frase aplicado', '✨');
+    } else if (kind === 'font_ui') {
+      aplicarAttr('data-font-ui', value, LS.fontUi);
+      notifyPref(value === 'default' || !value ? 'Fuente del sistema: original' : 'Fuente del sistema aplicada', '🔤');
+    } else if (kind === 'font_print') {
+      aplicarAttr('data-font-print', value, LS.fontPrint);
+      notifyPref(value === 'default' || !value ? 'Fuente de impresión: original' : 'Fuente de impresión aplicada', '🖨️');
     }
   };
 
@@ -12096,6 +12339,8 @@ SKIN_SVG.slime =
     var dens = localStorage.getItem(LS.density); if (dens) aplicarAttr('data-density', dens, null);
     var bg = localStorage.getItem(LS.bg); if (bg) aplicarAttr('data-bg', bg, null);
     var fr = localStorage.getItem(LS.frase); if (fr) aplicarAttr('data-frase', fr, null);
+    var fui = localStorage.getItem(LS.fontUi); if (fui) aplicarAttr('data-font-ui', fui, null);
+    var fpr = localStorage.getItem(LS.fontPrint); if (fpr) aplicarAttr('data-font-print', fpr, null);
     if (typeof window.syncFraseGlitchData === 'function') window.syncFraseGlitchData();
     else {
       var _fe = document.getElementById('fraseMotivacional');
@@ -12154,6 +12399,35 @@ SKIN_SVG.slime =
     var extra = '<div class="hamster-pref-sep"></div>';
     extra += '<div class="hamster-skin-menu-title">Personalización</div>';
     extra += '<div class="hamster-pref-hint">Elegí una opción. “Original” vuelve al diseño base.</div>';
+
+    var activaFontUi = localStorage.getItem(LS.fontUi) || 'default';
+    var activaFontPrint = localStorage.getItem(LS.fontPrint) || 'default';
+
+    // Fuentes del sistema (pantalla) — arriba del menú
+    if (byKey.font_ui && byKey.font_ui.length) {
+      extra += '<div class="hamster-skin-menu-title">🔤 Fuente del sistema</div>';
+      extra += '<div class="hamster-pref-hint">Se ve en la app. No cambia la hoja impresa.</div>';
+      extra += '<div class="hamster-pref-group">';
+      extra += chip('Original', 'font_ui', 'default', !activaFontUi || activaFontUi === 'default');
+      byKey.font_ui.forEach(function(p) {
+        var lab = (p.nombre || p.prefValue || '').replace(/^Fuente sistema:\s*/i, '').replace(/^UI:\s*/i, '');
+        extra += chip(lab, 'font_ui', p.prefValue, p.prefValue === activaFontUi);
+      });
+      extra += '</div>';
+    }
+
+    // Fuentes de impresión
+    if (byKey.font_print && byKey.font_print.length) {
+      extra += '<div class="hamster-skin-menu-title">🖨️ Fuente de impresión</div>';
+      extra += '<div class="hamster-pref-hint">Solo hoja de pedido / reportes impresos.</div>';
+      extra += '<div class="hamster-pref-group">';
+      extra += chip('Original', 'font_print', 'default', !activaFontPrint || activaFontPrint === 'default');
+      byKey.font_print.forEach(function(p) {
+        var lab = (p.nombre || p.prefValue || '').replace(/^Fuente impresión:\s*/i, '').replace(/^Print:\s*/i, '');
+        extra += chip(lab, 'font_print', p.prefValue, p.prefValue === activaFontPrint);
+      });
+      extra += '</div>';
+    }
 
     // Colores
     if (byKey.color && byKey.color.length) {
@@ -12372,41 +12646,151 @@ const valorOriginal = celda.innerText.trim();
     input.onkeydown = (e) => { if (e.key === 'Enter') guardarCambio(); };
 }
 
-function actualizarContadores() {
-    // 📅 HOY real del calendario (NO la fecha del formulario de la orden en curso).
-    // Si usáramos #fecha, el borrador/autoguardado de una orden vieja haría
-    // saltar Urgentes/Hoy/Listas al restaurar o al sincronizar.
+function alproMesClaves_() {
     const _now = new Date();
-    const _off = _now.getTimezoneOffset() * 60000;
-    const hoyInput = new Date(_now.getTime() - _off).toISOString().split('T')[0];
-    let urgentes = 0;
-    let hoyTotal = 0;
-    let listasHoy = 0;
+    const y = _now.getFullYear();
+    const m = _now.getMonth();
+    const pad = n => String(n).padStart(2, '0');
+    const mesAct = y + '-' + pad(m + 1);
+    const prevY = m === 0 ? y - 1 : y;
+    const prevM = m === 0 ? 12 : m;
+    const mesAnt = prevY + '-' + pad(prevM);
+    const lastDayPrev = new Date(y, m, 0).getDate();
+    return {
+        mesAct: mesAct,
+        mesAnt: mesAnt,
+        desdeAct: mesAct + '-01',
+        hastaAct: mesAct + '-31',
+        desdeAnt: mesAnt + '-01',
+        hastaAnt: mesAnt + '-' + pad(lastDayPrev),
+        cacheKey: 'alpro_kpi_mes_' + mesAct
+    };
+}
 
-    (Array.isArray(datosLocales) ? datosLocales : []).forEach(item => {
-        if (!item) return;
-        // 1. Urgentes: No despachadas, no son de Axel/Richard/Anuladas y tienen fecha anterior a hoy
-        if (!item.despachado && item.responsable !== "Axel" && item.responsable !== "Richard" && item.responsable !== "ANULADA" && item.fecha < hoyInput) {
-            urgentes++;
-        }
-        // 2. Ingresadas Hoy: fecha de la orden = hoy real
-        if (item.fecha === hoyInput) {
-            hoyTotal++;
-        }
-        // 3. Listas Hoy: despachadas con fecha de hoy real
-        if (item.despachado && item.fecha === hoyInput) {
-            listasHoy++;
+function alproLeerKpiCache_() {
+    try {
+        const keys = alproMesClaves_();
+        const raw = localStorage.getItem(keys.cacheKey);
+        if (!raw) return null;
+        const o = JSON.parse(raw);
+        if (!o || typeof o.totalAct !== 'number') return null;
+        return o;
+    } catch (e) { return null; }
+}
+
+function alproGuardarKpiCache_(data) {
+    try {
+        const keys = alproMesClaves_();
+        localStorage.setItem(keys.cacheKey, JSON.stringify({
+            totalAct: data.totalAct,
+            totalAnt: data.totalAnt,
+            despAct: data.despAct,
+            lider: data.lider,
+            maxN: data.maxN,
+            ts: Date.now()
+        }));
+    } catch (e) {}
+}
+
+function alproPintarKpis_(totalAct, totalAnt, despAct, lider, maxN) {
+    const diff = totalAct - totalAnt;
+    const diffTxt = totalAnt === 0
+        ? (totalAct > 0 ? '+' + totalAct : '0')
+        : (diff > 0 ? '+' + diff : String(diff));
+    const liderCorto = !lider || lider === '—' ? '—' : (lider.length > 9 ? lider.slice(0, 8) + '…' : lider);
+
+    const elT = document.getElementById('kpi-mes-total');
+    const elV = document.getElementById('kpi-mes-vs');
+    const elL = document.getElementById('kpi-mes-lider');
+    const elD = document.getElementById('kpi-mes-desp');
+    if (elT) elT.textContent = String(totalAct);
+    if (elV) elV.textContent = diffTxt;
+    if (elL) elL.textContent = liderCorto;
+    if (elD) elD.textContent = String(despAct);
+
+    const chipVs = elV && elV.closest ? elV.closest('.pastilla-kpi') : null;
+    if (chipVs) {
+        chipVs.classList.toggle('neg', diff < 0);
+        chipVs.classList.toggle('pos', diff > 0);
+    }
+}
+
+function alproContarKpisDeLista_(lista, mesAct, mesAnt) {
+    let totalAct = 0, totalAnt = 0, despAct = 0;
+    const porPersona = Object.create(null);
+    (Array.isArray(lista) ? lista : []).forEach(item => {
+        if (!item || !item.fecha) return;
+        const f = String(item.fecha).slice(0, 7);
+        if (f === mesAct) {
+            totalAct++;
+            if (item.despachado === true || item.despachado === 'SÍ' || item.despachado === 'SI' || item.despachado === 'Sí') despAct++;
+            const quien = String(item.pers || item.persona || '').trim();
+            if (quien && quien.toUpperCase() !== 'ANULADA') {
+                porPersona[quien] = (porPersona[quien] || 0) + 1;
+            }
+        } else if (f === mesAnt) {
+            totalAnt++;
         }
     });
-
-    // Inyectar valores en los spans
-    const elA = document.getElementById('count-atrasadas');
-    const elH = document.getElementById('count-hoy');
-    const elL = document.getElementById('count-listos');
-    if (elA) elA.innerText = urgentes;
-    if (elH) elH.innerText = hoyTotal;
-    if (elL) elL.innerText = listasHoy;
+    let lider = '—', maxN = 0;
+    Object.keys(porPersona).forEach(k => {
+        if (porPersona[k] > maxN) { maxN = porPersona[k]; lider = k; }
+    });
+    return { totalAct: totalAct, totalAnt: totalAnt, despAct: despAct, lider: lider, maxN: maxN };
 }
+
+function actualizarContadores() {
+    // 1) Si hay caché del mes, pintar eso YA (evita flash verde/rojo incorrecto)
+    const cached = alproLeerKpiCache_();
+    if (cached) {
+        alproPintarKpis_(cached.totalAct, cached.totalAnt, cached.despAct, cached.lider, cached.maxN);
+    } else {
+        // Sin caché: solo mes actual local; vs queda "—" hasta que llegue Sheets
+        const keys = alproMesClaves_();
+        const local = alproContarKpisDeLista_(typeof datosLocales !== 'undefined' ? datosLocales : [], keys.mesAct, keys.mesAnt);
+        const elT = document.getElementById('kpi-mes-total');
+        const elD = document.getElementById('kpi-mes-desp');
+        const elL = document.getElementById('kpi-mes-lider');
+        const elV = document.getElementById('kpi-mes-vs');
+        if (elT) elT.textContent = String(local.totalAct);
+        if (elD) elD.textContent = String(local.despAct);
+        if (elL) elL.textContent = local.lider === '—' ? '—' : (local.lider.length > 9 ? local.lider.slice(0, 8) + '…' : local.lider);
+        if (elV) elV.textContent = '…';
+        const chipVs = elV && elV.closest ? elV.closest('.pastilla-kpi') : null;
+        if (chipVs) { chipVs.classList.remove('neg'); chipVs.classList.remove('pos'); }
+    }
+    if (typeof alproRefrescarKpisDesdeNube === 'function') alproRefrescarKpisDesdeNube();
+}
+
+window.__alproKpiFetchGen = 0;
+async function alproRefrescarKpisDesdeNube() {
+    if (typeof URL_SCRIPT === 'undefined' || !URL_SCRIPT) return;
+    const gen = ++window.__alproKpiFetchGen;
+    const keys = alproMesClaves_();
+    try {
+        const urlAct = URL_SCRIPT + '?desde=' + encodeURIComponent(keys.desdeAct) + '&hasta=' + encodeURIComponent(keys.hastaAct);
+        const urlAnt = URL_SCRIPT + '?desde=' + encodeURIComponent(keys.desdeAnt) + '&hasta=' + encodeURIComponent(keys.hastaAnt);
+        const [rAct, rAnt] = await Promise.all([
+            fetch(urlAct, { method: 'GET', redirect: 'follow', cache: 'no-store' }),
+            fetch(urlAnt, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+        ]);
+        if (gen !== window.__alproKpiFetchGen) return;
+        let dataAct = [], dataAnt = [];
+        try { dataAct = await rAct.json(); } catch (e1) { dataAct = []; }
+        try { dataAnt = await rAnt.json(); } catch (e2) { dataAnt = []; }
+        if (!Array.isArray(dataAct)) dataAct = [];
+        if (!Array.isArray(dataAnt)) dataAnt = [];
+        const mix = dataAct.concat(dataAnt);
+        const c = alproContarKpisDeLista_(mix, keys.mesAct, keys.mesAnt);
+        if (gen !== window.__alproKpiFetchGen) return;
+        alproPintarKpis_(c.totalAct, c.totalAnt, c.despAct, c.lider, c.maxN);
+        alproGuardarKpiCache_(c);
+    } catch (err) {
+        console.warn('KPI mes: no se pudo leer Sheets', err);
+    }
+}
+
+
 // Detección automática: huella del HTML en GitHub vs la última aceptada en este navegador
 function alproHashTexto(str) {
     var h = 2166136261;
@@ -16033,6 +16417,24 @@ const premios = [
     // —— Personalización ——
     { id: 210, nombre: "Saludo con nombre", precio: 50, emoji: "👋", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "saludo", prefValue: "on", desc: "La mascota te saluda por tu nombre" },
     { id: 211, nombre: "Responsable favorito", precio: 35, emoji: "👤", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "resp", prefValue: "on", desc: "Elige quién aparece por defecto al registrar" },
+    // —— Fuentes del sistema (pantalla) · 30 c/u · 8 bien distintas ——
+    { id: 310, nombre: "Poppins", precio: 30, emoji: "Aa", colorBadge: "#fce7f3", colorTexto: "#9d174d", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "poppins", fontStack: "'Poppins', system-ui, sans-serif", desc: "Sistema · geométrica, limpia y moderna" },
+    { id: 311, nombre: "Inter", precio: 30, emoji: "Aa", colorBadge: "#e2e8f0", colorTexto: "#334155", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "inter", fontStack: "'Inter', system-ui, sans-serif", desc: "Sistema · técnica y muy legible" },
+    { id: 312, nombre: "Nunito", precio: 30, emoji: "Aa", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "nunito", fontStack: "'Nunito', system-ui, sans-serif", desc: "Sistema · redondeada y cercana" },
+    { id: 313, nombre: "Fredoka", precio: 30, emoji: "Aa", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "fredoka", fontStack: "'Fredoka', system-ui, sans-serif", desc: "Sistema · divertida y tierna" },
+    { id: 314, nombre: "Space Grotesk", precio: 30, emoji: "Aa", colorBadge: "#ecfeff", colorTexto: "#0e7490", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "space", fontStack: "'Space Grotesk', system-ui, sans-serif", desc: "Sistema · tech y con carácter" },
+    { id: 315, nombre: "Playfair", precio: 30, emoji: "Aa", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "playfair", fontStack: "'Playfair Display', Georgia, serif", desc: "Sistema · elegante con serifas" },
+    { id: 316, nombre: "Lexend", precio: 30, emoji: "Aa", colorBadge: "#ecfdf5", colorTexto: "#047857", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "lexend", fontStack: "'Lexend', system-ui, sans-serif", desc: "Sistema · pensada para leer fácil" },
+    { id: 317, nombre: "Outfit", precio: 30, emoji: "Aa", colorBadge: "#ede9fe", colorTexto: "#5b21b6", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_ui", prefValue: "outfit", fontStack: "'Outfit', system-ui, sans-serif", desc: "Sistema · actual y bien proporcionada" },
+    // —— Fuentes de impresión (hoja de pedido) · 50 c/u · las ve todo el equipo ——
+    { id: 320, nombre: "Arial (impresión)", precio: 50, emoji: "Aa", colorBadge: "#f1f5f9", colorTexto: "#475569", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "arial", fontStack: "Arial, Helvetica, sans-serif", desc: "Impresión · clásica de oficina, súper legible" },
+    { id: 321, nombre: "Roboto (impresión)", precio: 50, emoji: "Aa", colorBadge: "#e2e8f0", colorTexto: "#334155", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "roboto", fontStack: "'Roboto', Arial, sans-serif", desc: "Impresión · limpia y neutral" },
+    { id: 322, nombre: "Source Sans (impresión)", precio: 50, emoji: "Aa", colorBadge: "#ecfeff", colorTexto: "#0e7490", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "source", fontStack: "'Source Sans 3', Arial, sans-serif", desc: "Impresión · ideal para papelería" },
+    { id: 323, nombre: "Georgia (impresión)", precio: 50, emoji: "Aa", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "georgia", fontStack: "Georgia, 'Times New Roman', serif", desc: "Impresión · formal con serifas clásicas" },
+    { id: 324, nombre: "Plex (impresión)", precio: 50, emoji: "Aa", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "plex", fontStack: "'IBM Plex Sans', Arial, sans-serif", desc: "Impresión · profesional y sobria" },
+    { id: 325, nombre: "Merriweather (impresión)", precio: 50, emoji: "Aa", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "merriweather", fontStack: "'Merriweather', Georgia, serif", desc: "Impresión · serif de lectura larga" },
+    { id: 326, nombre: "Lora (impresión)", precio: 50, emoji: "Aa", colorBadge: "#fce7f3", colorTexto: "#9d174d", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "lora", fontStack: "'Lora', Georgia, serif", desc: "Impresión · elegante pero legible" },
+    { id: 327, nombre: "Josefin (impresión)", precio: 50, emoji: "Aa", colorBadge: "#ede9fe", colorTexto: "#5b21b6", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "font_print", prefValue: "josefin", fontStack: "'Josefin Sans', Arial, sans-serif", desc: "Impresión · sans con personalidad" },
         { id: 280, nombre: "Fila Aurora", precio: 20, emoji: "🌈", colorBadge: "#ede9fe", colorTexto: "#5b21b6", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "fila_estilo", prefValue: "aurora", desc: "Estelas de color en movimiento suave" },
     { id: 281, nombre: "Fila Bosque", precio: 20, emoji: "🌲", colorBadge: "#ecfeff", colorTexto: "#0e7490", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "fila_estilo", prefValue: "neon", desc: "Borde neón que late (look cartel)" },
     { id: 282, nombre: "Fila Sakura", precio: 20, emoji: "🌸", colorBadge: "#e0f2fe", colorTexto: "#0369a1", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "fila_estilo", prefValue: "cristal", desc: "Vidrio con destello suave" },
@@ -16607,6 +17009,8 @@ function renderizarTiendaAlpro() {
     function subcatPref(item) {
         var k = item.prefKey || '';
         var n = (item.nombre || '').toLowerCase();
+        if (k === 'font_ui') return 'fuentes_ui';
+        if (k === 'font_print') return 'fuentes_print';
         if (k === 'saludo' || k === 'resp') return 'cuenta';
         if (k === 'color' || n.indexOf('color') === 0) return 'colores';
         if (k === 'radius' || k === 'radius_pack' || k === 'density' || k === 'density_pack' || n.indexOf('pack de') === 0) return 'layout';
@@ -16616,6 +17020,8 @@ function renderizarTiendaAlpro() {
         return 'otros';
     }
     const subTitulos = {
+        fuentes_ui: '🔤 Fuente del sistema',
+        fuentes_print: '🖨️ Fuente de impresión',
         cuenta: '👤 Cuenta',
         frases: '💬 Frase de arriba',
         colores: '🎨 Color de la app',
@@ -16624,7 +17030,7 @@ function renderizarTiendaAlpro() {
         layout: '📐 Bordes y tabla',
         otros: '🧩 Otros'
     };
-    const subOrden = ['cuenta', 'frases', 'colores', 'fondos', 'filas', 'layout', 'otros'];
+    const subOrden = ['fuentes_ui', 'fuentes_print', 'cuenta', 'frases', 'colores', 'fondos', 'filas', 'layout', 'otros'];
 
     if (typeof window._tiendaTabActiva === 'undefined') window._tiendaTabActiva = 'antojos';
 
@@ -16729,10 +17135,16 @@ function renderizarTiendaAlpro() {
 
         const precioFormateado = item.precio.toLocaleString('en-US');
         let estiloDelEmoji = item.efectoEmoji ? item.efectoEmoji : "";
+        const esFuente = !!(item.prefKey === 'font_ui' || item.prefKey === 'font_print' || item.fontStack);
+        const previewAa = esFuente ? 'Ag' : item.emoji;
+        const fontClass = esFuente && item.prefValue ? (' tienda-font-aa tienda-aa-' + String(item.prefValue).replace(/[^a-z0-9_-]/gi,'')) : (esFuente ? ' tienda-font-aa' : '');
+        const styleAa = esFuente
+          ? ('font-family:' + (item.fontStack || 'inherit') + ';')
+          : '';
 
         divItem.innerHTML = `
-            <div class="contenedor-emoji-item" style="font-size: 34px; margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.4' : '1'}; ${estiloDelEmoji}">
-                ${item.emoji}
+            <div class="contenedor-emoji-item${fontClass}" style="margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.55' : '1'}; ${estiloDelEmoji}${styleAa}">
+                ${previewAa}
                 ${item.desc ? `<div class="tooltip-desc-sutil">${item.desc}</div>` : ''}
             </div>
             <div style="font-size: 12px; font-weight: 700; color: ${yaCanjeadoPermanente ? '#94a3b8' : '#1e293b'}; text-align: center; line-height: 1.2; margin-bottom: 8px;">
