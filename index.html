@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-08c';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-09b';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,12 @@
 
         /* --- AJUSTE GLOBAL PARA EVITAR DESFASES --- */
         * { box-sizing: border-box; }
+
+        /* Select responsable: transición suave de color (sin borde/anillo extra al foco) */
+        select {
+          transition: background-color 0.35s ease, color 0.35s ease, border-color 0.3s ease;
+        }
+
 
         /* --- MODAL ESTILOS --- */
         .modal-overlay {
@@ -122,15 +128,15 @@ button.delete-button-art:hover .trash-svg {
         }
         .shake { animation: shake 0.4s ease-in-out; border-top-color: #dc2626 !important; }
 
-        /* Atrasadas: fondo FIJO + solo pulso del borde izquierdo (barato).
-           Antes se animaba background-color en TODA la fila → repaint masivo y bajos FPS. */
+        /* Atrasadas: rojo alerta claro (se distingue de pasteles personales como Danna).
+           Solo pulsa el borde izquierdo → barato en CPU. */
         @keyframes pulse-red-edge {
-            0%, 100% { box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.55); }
-            50% { box-shadow: inset 7px 0 0 rgba(185, 28, 28, 1); }
+            0%, 100% { box-shadow: inset 8px 0 0 rgba(185, 28, 28, 0.65); }
+            50% { box-shadow: inset 8px 0 0 rgba(153, 27, 27, 1); }
         }
         tr.alerta-total {
-            background-color: #fecaca !important;
-            box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.75);
+            background-color: #fee2e2 !important;
+            box-shadow: inset 8px 0 0 rgba(185, 28, 28, 0.85);
             animation: pulse-red-edge 2.4s ease-in-out infinite !important;
         }
         tr.alerta-total > td {
@@ -138,7 +144,7 @@ button.delete-button-art:hover .trash-svg {
         }
         html.alpro-filas-static tr.alerta-total {
             animation: none !important;
-            box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.85);
+            box-shadow: inset 8px 0 0 rgba(153, 27, 27, 0.95);
         }
         @media (prefers-reduced-motion: reduce) {
             tr.alerta-total { animation: none !important; }
@@ -611,7 +617,11 @@ tr.fila-estilo-cross > td select { background: #f5f3ff !important; color: #5b21b
         .btn-filtro.activo-preparando { background: #8b5cf6; }
         .btn-filtro.activo-atraso { background: #dc2626 !important; box-shadow: 0 0 10px #dc2626; }
 
-        .alerta-atraso { color: #ff0000 !important; font-weight: 900 !important; text-decoration: none !important; font-size: 1.1rem; }
+        .alerta-atraso { color: #b91c1c !important; font-weight: 900 !important; text-decoration: none !important; font-size: inherit; }
+        tr.alerta-total > td { color: #b91c1c !important; }
+        tr.alerta-total > td select { color: #b91c1c !important; border-color: rgba(185,28,28,0.28) !important; }
+        tr.alerta-total > td small { color: #991b1b !important; opacity: 0.9; }
+        tr.alerta-total > td:first-child { font-weight: 900 !important; font-size: inherit !important; }
 
         .mood-container { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; padding: 10px; background: rgba(120, 120, 120, 0.1); border-radius: 50px; }
         .mood-face { font-size: 35px; min-width: 45px; text-align: center; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -6701,11 +6711,11 @@ tbody.animar-entrada {
                 <div class="form-grid">
                     <div><label>NO. DE ORDEN:</label><input type="number" id="orden" placeholder="Ej: 15646" min="0" onwheel="this.blur()" required></div>
                     <div><label>FECHA DE IMPRESIÓN:</label><input type="date" id="fecha" required></div>
-                    <div><label>INSTITUCIÓN:</label><input type="text" id="institucion" placeholder="Nombre de la entidad" required></div>
+                    <div><label>INSTITUCIÓN:</label><input type="text" id="institucion" placeholder="Nombre de la entidad" required onblur="this.value=String(this.value||'').trim().toUpperCase()"></div>
                     <div>
                         <label>PERSONA QUE RECIBIÓ:</label>
                         <div style="display: flex; gap: 8px;">
-                            <input type="text" id="persona" placeholder="Tu nombre" required>
+                            <input type="text" id="persona" placeholder="Tu nombre" required onblur="this.value=String(this.value||'').trim().toUpperCase()" onchange="this.value=String(this.value||'').trim().toUpperCase()">
                             <button type="button" id="btnProducto" class="btn-producto" onclick="abrirModalProducto()">📝</button>
                         </div>
                     </div>
@@ -8827,8 +8837,12 @@ function ejecutarRenderTabla() {
         // Impresora siempre (tabla normal + búsqueda avanzada por fechas); checkbox si es Richard/Axel
         {
             const warn = (!esAxel && esAntigua) ? `<span style="font-size:0.95rem;margin-left:2px;" title="Orden con atraso">⚠️</span>` : '';
+            const fechaDespTxt = (item.despachado && (item.fechaDespacho || (String(item.movimiento||'').match(/LISTO[^·]*·\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1])) || '';
             const checkHtml = esAxel
-              ? `<input type="checkbox" class="check-axel" ${item.despachado ? 'checked' : ''} onclick="toggle('${item.orden}')" title="Marcar despachado">`
+              ? `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1;">
+                   <input type="checkbox" class="check-axel" ${item.despachado ? 'checked' : ''} onclick="toggle('${item.orden}')" title="Marcar despachado">
+                   ${fechaDespTxt ? `<span style="font-size:0.62rem;font-weight:700;color:#166534;opacity:0.85;white-space:nowrap;" title="Fecha en que se marcó LISTO">${fechaDespTxt}</span>` : ''}
+                 </span>`
               : '';
             const printHtml = esAnulada ? '' : `<button type="button" class="btn-reimprimir-hoja" data-orden="${String(item.orden).replace(/"/g, '')}"
                 title="Reimprimir hoja de pedido" aria-label="Reimprimir hoja de pedido"
@@ -8889,10 +8903,10 @@ onmouseover="this.style.opacity=0.6" onmouseout="this.style.opacity=0.28"
                 ${celdaOrdenHtml}
             </td>
             <td style="font-weight:normal;">${item.fecha.split('-').reverse().join('/')}</td>
-            <td style="font-weight:600; cursor:${esAnulada ? 'not-allowed' : 'help'};" 
+            <td style="font-weight:600; cursor:${esAnulada ? 'not-allowed' : 'help'}; text-transform:uppercase;" 
                 title="${esAnulada ? 'Orden anulada — no editable' : ('Producto: ' + (item.detallesPedido ? obtenerVistaPreviaDescripcion(item.detallesPedido) : (item.producto || 'Sin descripción')))}" 
                 ${esAnulada ? '' : `ondblclick="editarInstitucion('${item.orden}', this)"`}>
-                ${item.inst}
+                ${String(item.inst || '').toUpperCase()}
             </td>
             <td>
                 <select ${selectBloqueado} onchange="cambiarResp('${item.orden}', this.value)" class="${getStyleClass(item.responsable)}" style="cursor:${esAnulada ? 'not-allowed' : 'pointer'}; border-radius:4px; padding:4px; font-weight:bold; border:1px solid rgba(0,0,0,0.1);">
@@ -9119,19 +9133,31 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
     }
 
     // 💡 SOLUCIÓN RECTIFICADA: Usamos 'detallesPedido' para que calce exactamente con tu función de impresión
+    const persUpper = String(document.getElementById('persona').value || '').trim().toUpperCase();
+    const instUpper = String(document.getElementById('institucion').value || '').trim().toUpperCase();
+    // Nombre en mayúsculas: evita que el dashboard cuente "Danna" y "DANNA" por separado
+    try {
+      var _pEl = document.getElementById('persona');
+      if (_pEl) _pEl.value = persUpper;
+      var _iEl = document.getElementById('institucion');
+      if (_iEl) _iEl.value = instUpper;
+    } catch (eUp) {}
+    const movTxt = yaExiste
+      ? ("Ingreso/Edición: " + persUpper)
+      : ("Creado por " + persUpper);
     const payload = {
         orden: num, 
         fecha: fechaARegistrar, 
-        inst: document.getElementById('institucion').value, 
-        pers: document.getElementById('persona').value,
+        inst: instUpper, 
+        pers: persUpper,
         responsable: document.getElementById('responsableSelect').value, 
         despachado: despachadoGuardar,
         // Protege el cambio local frente al auto-sync (evita que Sheets “devuelva” la versión vieja)
         miCambioReciente: Date.now(),
         hora: horaARegistrar, 
         ultimaHora: horaARegistrar, 
-        movimiento: "Ingreso/Edición: " + document.getElementById('persona').value, 
-        ultimoMov: "Ingreso/Edición: " + document.getElementById('persona').value,
+        movimiento: movTxt, 
+        ultimoMov: movTxt,
         
         producto: modoPedidoActivo ? "📄 HOJA DE PEDIDO GENERADA" : productoTemporal,
         tipoCompra: modoPedidoActivo ? document.querySelector('input[name="tipoContratacion"]:checked').value : "Normal",
@@ -9335,10 +9361,16 @@ function toggle(orden) {
     item.despachado = !item.despachado;
     if (item.despachado) {
         item.ultimaHora = item.hora; 
-        item.movimiento = "LISTO ✅";
-        item.hora = new Date().toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
+        var _n = new Date();
+        var _dd = String(_n.getDate()).padStart(2, '0');
+        var _mm = String(_n.getMonth() + 1).padStart(2, '0');
+        var _yyyy = _n.getFullYear();
+        item.fechaDespacho = _dd + '/' + _mm + '/' + _yyyy;
+        item.movimiento = "LISTO ✅ · " + item.fechaDespacho;
+        item.hora = _n.toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
     } else {
-        item.movimiento = item.ultimoMov || ("Ingresada por " + item.pers);
+        item.fechaDespacho = "";
+        item.movimiento = item.ultimoMov || ("Creado por " + String(item.pers || '').toUpperCase());
         item.hora = item.ultimaHora || item.hora;
     }
     item.miCambioReciente = Date.now();
@@ -12629,7 +12661,7 @@ const valorOriginal = celda.innerText.trim();
         if (nuevoValor !== "" && nuevoValor !== valorOriginal) {
             const item = datosLocales.find(d => d.orden.toString() === numOrden.toString());
             if (item) {
-                item.inst = nuevoValor;
+                item.inst = String(nuevoValor || '').trim().toUpperCase();
                 item.movimiento = "NOMBRE EDITADO";
                 item.ultimoMov = "EDITADO";
                 item.miCambioReciente = Date.now();
@@ -12638,7 +12670,7 @@ const valorOriginal = celda.innerText.trim();
                 showToast("Institución actualizada");
             }
         }
-        celda.innerText = nuevoValor || valorOriginal;
+        celda.innerText = String(nuevoValor || valorOriginal || '').toUpperCase();
     };
 
     // Eventos para finalizar la edición
