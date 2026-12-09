@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-09b';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-09d';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -631,11 +631,127 @@ tr.fila-estilo-cross > td select { background: #f5f3ff !important; color: #5b21b
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.85em; }
         
-        .fila-despachada { background-color: #dcfce7 !important; color: #166534 !important; opacity: 0.9; }
-        .fila-despachada td { color: #166534 !important; } /* Asegura color en despachados */
+        .fila-despachada {
+          background-color: #dcfce7 !important;
+          color: #166534 !important;
+          opacity: 0.95;
+        }
+        .fila-despachada td { color: #166534 !important; }
+        /* Transición suave al cambiar color de fila (despacho / responsable) */
+        #tablaBody tr {
+          transition: background-color 0.45s ease, color 0.35s ease, box-shadow 0.4s ease, opacity 0.35s ease;
+        }
+        #tablaBody tr > td {
+          transition: color 0.35s ease, background-color 0.35s ease;
+        }
         
         .check-axel { width: 18px; height: 18px; cursor: pointer; accent-color: #10b981; vertical-align: middle; }
 .label-axel { font-size: 0.65em; color: var(--placeholder); display: block; font-weight: normal; margin-top: 2px; }
+
+/* Check despachado — un poco más chico; animación fluida al marcar y al desmarcar */
+.alpro-check {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  font-size: 1rem;
+  user-select: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+.alpro-check input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+.alpro-check .checkmark {
+  --clr: #0B6E4F;
+  position: relative;
+  top: 0;
+  left: 0;
+  height: 1.15em;
+  width: 1.15em;
+  background-color: #d1d5db;
+  border-radius: 50%;
+  transition: background-color 0.32s ease, border-radius 0.38s cubic-bezier(0.34, 1.2, 0.64, 1),
+              box-shadow 0.35s ease, transform 0.32s ease;
+  display: block;
+  transform: rotate(0deg) scale(1);
+}
+.alpro-check input:checked ~ .checkmark {
+  background-color: var(--clr);
+  border-radius: 0.4rem;
+  animation: alpro-check-pulse 480ms ease-in-out;
+}
+.alpro-check .checkmark:after {
+  content: "";
+  position: absolute;
+  left: 0.38em;
+  top: 0.18em;
+  width: 0.26em;
+  height: 0.48em;
+  border: solid #E0E0E2;
+  border-width: 0 0.14em 0.14em 0;
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s, opacity 0.18s ease;
+}
+.alpro-check input:checked ~ .checkmark:after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+}
+@keyframes alpro-check-pulse {
+  0% { box-shadow: 0 0 0 0 #0B6E4F90; transform: rotate(14deg) scale(0.92); }
+  45% { transform: rotate(-10deg) scale(1.06); }
+  70% { box-shadow: 0 0 0 7px #0B6E4F40; transform: rotate(4deg) scale(1.02); }
+  100% { box-shadow: 0 0 0 0 transparent; transform: rotate(0) scale(1); }
+}
+.fila-despachada .alpro-check .checkmark {
+  --clr: #166534;
+}
+tr.alerta-total .alpro-check .checkmark {
+  background-color: #fca5a5;
+}
+tr.alerta-total .alpro-check input:checked ~ .checkmark {
+  --clr: #b91c1c;
+}
+
+/* Celebración al marcar LISTO: glow verde que se desvanece */
+@keyframes alpro-despacho-ok {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 0 rgba(16, 185, 129, 0.45);
+    filter: brightness(1.08);
+  }
+  35% {
+    box-shadow: inset 0 0 0 2px rgba(16, 185, 129, 0.55), 0 0 18px 2px rgba(16, 185, 129, 0.35);
+    filter: brightness(1.12);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent;
+    filter: brightness(1);
+  }
+}
+tr.alpro-despacho-celebrate {
+  animation: alpro-despacho-ok 0.85s ease-out;
+}
+
+/* Iconos de movimiento rellenos — heredan color de la fila */
+.alpro-ico-mov {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  vertical-align: -0.1em;
+  margin-right: 0.22em;
+  flex-shrink: 0;
+}
+.alpro-ico-mov svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+  stroke: none;
+}
 
 .oculto { display: none !important; }
 
@@ -8837,12 +8953,11 @@ function ejecutarRenderTabla() {
         // Impresora siempre (tabla normal + búsqueda avanzada por fechas); checkbox si es Richard/Axel
         {
             const warn = (!esAxel && esAntigua) ? `<span style="font-size:0.95rem;margin-left:2px;" title="Orden con atraso">⚠️</span>` : '';
-            const fechaDespTxt = (item.despachado && (item.fechaDespacho || (String(item.movimiento||'').match(/LISTO[^·]*·\s*(\d{2}\/\d{2}\/\d{4})/)||[])[1])) || '';
             const checkHtml = esAxel
-              ? `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1;">
-                   <input type="checkbox" class="check-axel" ${item.despachado ? 'checked' : ''} onclick="toggle('${item.orden}')" title="Marcar despachado">
-                   ${fechaDespTxt ? `<span style="font-size:0.62rem;font-weight:700;color:#166534;opacity:0.85;white-space:nowrap;" title="Fecha en que se marcó LISTO">${fechaDespTxt}</span>` : ''}
-                 </span>`
+              ? `<label class="alpro-check" title="Marcar despachado" onclick="event.stopPropagation()">
+                   <input type="checkbox" ${item.despachado ? 'checked' : ''} onclick="event.stopPropagation(); toggle('${item.orden}')">
+                   <span class="checkmark" aria-hidden="true"></span>
+                 </label>`
               : '';
             const printHtml = esAnulada ? '' : `<button type="button" class="btn-reimprimir-hoja" data-orden="${String(item.orden).replace(/"/g, '')}"
                 title="Reimprimir hoja de pedido" aria-label="Reimprimir hoja de pedido"
@@ -8894,9 +9009,19 @@ onmouseover="this.style.opacity=0.6" onmouseout="this.style.opacity=0.28"
             celdaOrdenHtml = item.orden;
         }
 
-        const detalleMovimiento = esAnulada 
-            ? `📅 <b>${item.movimiento || 'Sin motivo registrado'}</b>` 
-            : `🕒 ${item.hora} <b>${item.movimiento ? ' - ' + item.movimiento : ''}${textoExtra}</b>`;
+        // Iconos SVG que heredan el color de la fila (currentColor)
+        const icoReloj = `<span class="alpro-ico-mov" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v5.15l3.6 2.15-.95 1.6L11 13.2V7z"/></svg></span>`;
+        const icoCal = `<span class="alpro-ico-mov" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2h2v2h4V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm11 8H5v10h14V10z"/></svg></span>`;
+        // Texto de movimiento: normalizar LISTO viejo → "Despachada el DD/MM/YYYY"
+        let movShow = String(item.movimiento || '').trim();
+        if (item.despachado) {
+          const fd = item.fechaDespacho || (movShow.match(/(?:LISTO[^·]*·\s*|Despachada el\s*)(\d{2}\/\d{2}\/\d{4})/i) || [])[1] || '';
+          if (fd) movShow = 'Despachada el ' + fd;
+          else if (/LISTO/i.test(movShow)) movShow = movShow.replace(/LISTO\s*✅?\s*·?\s*/i, 'Despachada el ').trim();
+        }
+        const detalleMovimiento = esAnulada
+            ? `${icoCal}<b>${movShow || 'Sin motivo registrado'}</b>`
+            : `${icoReloj}${item.hora}<b>${movShow ? ' - ' + movShow : ''}${textoExtra}</b>`;
 
         tr.innerHTML = `
             <td style="font-weight:bold;" class="${esAntigua ? 'alerta-atraso' : ''}" title="${esAxel ? 'Doble toque para finalizar' : ''}">
@@ -9358,16 +9483,18 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
 function toggle(orden) {
     const item = datosLocales.find(d => d.orden.toString() === orden.toString());
     if (!item) return;
-    item.despachado = !item.despachado;
-    if (item.despachado) {
+    const marcando = !item.despachado;
+    item.despachado = marcando;
+    if (marcando) {
         item.ultimaHora = item.hora; 
         var _n = new Date();
         var _dd = String(_n.getDate()).padStart(2, '0');
         var _mm = String(_n.getMonth() + 1).padStart(2, '0');
         var _yyyy = _n.getFullYear();
         item.fechaDespacho = _dd + '/' + _mm + '/' + _yyyy;
-        item.movimiento = "LISTO ✅ · " + item.fechaDespacho;
+        item.movimiento = "Despachada el " + item.fechaDespacho;
         item.hora = _n.toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
+        try { window.__alproCelebrateOrden = String(orden); } catch (eC) {}
     } else {
         item.fechaDespacho = "";
         item.movimiento = item.ultimoMov || ("Creado por " + String(item.pers || '').toUpperCase());
@@ -9376,6 +9503,19 @@ function toggle(orden) {
     item.miCambioReciente = Date.now();
     save();
     alproEnviarOrdenNube(item);
+    // Dopamina rápida: glow verde que se desvanece sobre la fila recién despachada
+    if (marcando) {
+        try {
+            requestAnimationFrame(function () {
+                var tr = document.getElementById('fila-orden-' + orden);
+                if (!tr) return;
+                tr.classList.add('alpro-despacho-celebrate');
+                setTimeout(function () {
+                    try { tr.classList.remove('alpro-despacho-celebrate'); } catch (eR) {}
+                }, 900);
+            });
+        } catch (eA) {}
+    }
 }
 
 function cambiarResp(orden, nuevo) {
