@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-09d';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-10c';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -717,25 +717,6 @@ tr.alerta-total .alpro-check input:checked ~ .checkmark {
   --clr: #b91c1c;
 }
 
-/* Celebración al marcar LISTO: glow verde que se desvanece */
-@keyframes alpro-despacho-ok {
-  0% {
-    box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 0 rgba(16, 185, 129, 0.45);
-    filter: brightness(1.08);
-  }
-  35% {
-    box-shadow: inset 0 0 0 2px rgba(16, 185, 129, 0.55), 0 0 18px 2px rgba(16, 185, 129, 0.35);
-    filter: brightness(1.12);
-  }
-  100% {
-    box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent;
-    filter: brightness(1);
-  }
-}
-tr.alpro-despacho-celebrate {
-  animation: alpro-despacho-ok 0.85s ease-out;
-}
-
 /* Iconos de movimiento rellenos — heredan color de la fila */
 .alpro-ico-mov {
   display: inline-block;
@@ -1179,6 +1160,139 @@ th { background: var(--primary); color: white; text-transform: uppercase; }
 .hamster-skin-item:hover { background: rgba(59,130,246,.12); }
 .hamster-skin-item.active { background: rgba(16,185,129,.15); outline: 1px solid rgba(16,185,129,.35); }
 .hamster-skin-item .sk-emoji { font-size: 16px; line-height: 1; }
+/* Tienda: emoji de mascota temblando suavecito (emocionado) */
+@keyframes alpro-emoji-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-7deg) scale(1.04); }
+  40% { transform: rotate(6deg) scale(1.02); }
+  60% { transform: rotate(-5deg) scale(1.05); }
+  80% { transform: rotate(4deg) scale(1.02); }
+}
+.alpro-emoji-adopt {
+  display: inline-block;
+  font-size: 2.55rem !important;
+  line-height: 1;
+  animation: alpro-emoji-wiggle 1.8s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+
+/* Modal adopción tematizado */
+.alpro-adopt-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.alpro-adopt-overlay.visible {
+  display: flex;
+}
+.alpro-adopt-card {
+  width: 100%;
+  max-width: 380px;
+  border-radius: 28px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(253, 224, 71, 0.45), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(167, 243, 208, 0.35), transparent 50%),
+    linear-gradient(165deg, #fffef5 0%, #ffffff 45%, #f0fdf4 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.5);
+  box-shadow:
+    0 25px 60px rgba(120, 53, 15, 0.12),
+    0 0 0 1px rgba(255,255,255,0.8) inset,
+    0 1px 0 rgba(255,255,255,0.9) inset;
+  font-family: var(--font-ui, system-ui, sans-serif);
+  color: #1e293b;
+  animation: alpro-adopt-in 0.38s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+@keyframes alpro-adopt-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.alpro-adopt-paw { margin-bottom: 10px; line-height: 0; filter: drop-shadow(0 4px 8px rgba(180, 83, 9, 0.2)); }
+.alpro-adopt-card h3 {
+  margin: 2px 0 6px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #9a3412;
+}
+.alpro-adopt-sub {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: #57534e;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.alpro-adopt-emoji {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 14px;
+  animation: alpro-emoji-wiggle 1.6s ease-in-out infinite;
+}
+.alpro-adopt-card input {
+  width: 100%;
+  border: 2px solid #fcd34d;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.alpro-adopt-card input:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+}
+.alpro-adopt-hint {
+  margin: 10px 0 14px;
+  font-size: 0.72rem;
+  color: #a8a29e;
+}
+.alpro-adopt-btn {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
+  transition: transform 0.15s, filter 0.15s;
+}
+.alpro-adopt-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.alpro-adopt-btn:active { transform: translateY(0); }
+@keyframes alpro-adopt-shake-x {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.alpro-adopt-shake { animation: alpro-adopt-shake-x 0.35s ease; border-color: #ef4444 !important; }
+[data-theme="dark"] .alpro-adopt-card {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(245, 158, 11, 0.2), transparent 55%),
+    linear-gradient(165deg, #1c1917 0%, #0f172a 50%, #052e16 100%);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #f1f5f9;
+}
+[data-theme="dark"] .alpro-adopt-card h3 { color: #fbbf24; }
+[data-theme="dark"] .alpro-adopt-sub { color: #a8a29e; }
+[data-theme="dark"] .alpro-adopt-card input {
+  background: #1e293b; color: #f8fafc; border-color: #b45309;
+}
+
 .hamster-skin-empty {
   padding: 10px 8px;
   font-size: 11px;
@@ -9494,7 +9608,6 @@ function toggle(orden) {
         item.fechaDespacho = _dd + '/' + _mm + '/' + _yyyy;
         item.movimiento = "Despachada el " + item.fechaDespacho;
         item.hora = _n.toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
-        try { window.__alproCelebrateOrden = String(orden); } catch (eC) {}
     } else {
         item.fechaDespacho = "";
         item.movimiento = item.ultimoMov || ("Creado por " + String(item.pers || '').toUpperCase());
@@ -9503,19 +9616,6 @@ function toggle(orden) {
     item.miCambioReciente = Date.now();
     save();
     alproEnviarOrdenNube(item);
-    // Dopamina rápida: glow verde que se desvanece sobre la fila recién despachada
-    if (marcando) {
-        try {
-            requestAnimationFrame(function () {
-                var tr = document.getElementById('fila-orden-' + orden);
-                if (!tr) return;
-                tr.classList.add('alpro-despacho-celebrate');
-                setTimeout(function () {
-                    try { tr.classList.remove('alpro-despacho-celebrate'); } catch (eR) {}
-                }, 900);
-            });
-        } catch (eA) {}
-    }
 }
 
 function cambiarResp(orden, nuevo) {
@@ -9529,7 +9629,22 @@ function cambiarResp(orden, nuevo) {
     item.hora = horaActual;
     item.ultimaHora = horaActual; 
     item.miCambioReciente = Date.now();
-    save();
+    // Guardar sin re-render completo → el color de fila hace transición suave (Dan → Danna, etc.)
+    try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eS) {}
+    try {
+      var tr = document.getElementById('fila-orden-' + orden);
+      if (tr && !item.despachado && item.responsable !== 'ANULADA') {
+        var esAx = (nuevo === 'Axel' || nuevo === 'Richard');
+        var fechaOrden = new Date(item.fecha + 'T00:00:00');
+        var hoyM = new Date(); hoyM.setHours(0,0,0,0);
+        var dias = (typeof calcularDiasHabiles === 'function') ? calcularDiasHabiles(fechaOrden, hoyM) : 0;
+        var hoyStr = (function(){ try { var n=new Date(),o=n.getTimezoneOffset()*60000; return new Date(n.getTime()-o).toISOString().split('T')[0]; } catch(e){ return ''; } })();
+        if (esAx && item.fecha !== hoyStr) tr.className = 'alerta-duda';
+        else if (!esAx && dias >= 2) tr.className = 'alerta-total';
+        else if (typeof getStyleClass === 'function') tr.className = getStyleClass(nuevo);
+      }
+    } catch (eT) {}
+    if (typeof actualizarContadores === 'function') actualizarContadores();
     alproEnviarOrdenNube(item);
 }
 
@@ -9817,9 +9932,9 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
   { icon: "📅", text: "El filtro de fechas solo mira historial; no borra nada." },
   { icon: "🔄", text: "Si la tabla se ve rara, un solo clic en Sincronizar basta." },
   { icon: "🌙", text: "Doble clic en mí: cambio entre modo claro y oscuro." },
-  { icon: "🎨", text: "Clic derecho en mí: hay skins y personalización." },
+  { icon: "🎨", text: "Clic derecho en mí: tus mascotas adoptadas y personalización." },
   { icon: "🛍️", text: "En la tienda hay snacks… y caritas nuevas para mí." },
-  { icon: "🎁", text: "50 alprocoins por una skin. Tu estilo, tu decisión." },
+  { icon: "🎁", text: "Adoptar una mascota cuesta Alprocoins. ¡Dale un nombre!" },
   { icon: "🍱", text: "¿Tupper o gomitas? La tienda te espera." },
   { icon: "🪄", text: "Paso 1, 2 y 3 en hoja de pedido. Fácil si vas con calma." },
   { icon: "🤫", text: "Tip secreto: el buscador también cacha texto del producto." },
@@ -10234,9 +10349,30 @@ gato: [
 
   function poolTipsActual() {
     const skin = skinActivaId();
-    const extra = tipsPorSkin[skin] || tipsPorSkin.hamster || [];
+    const extra = (tipsPorSkin[skin] || tipsPorSkin.hamster || []).slice();
+    // Tips con el nombre adoptado (1ª y 3ª persona) — no aplica a Alprohamster base
+    try {
+      if (skin && skin !== 'hamster' && typeof window.alproNombreMascota === 'function') {
+        var nom = window.alproNombreMascota(skin);
+        if (nom && nom !== 'Alprohamster') {
+          var named = [
+            { icon: '🐾', text: nom + ' dice: una orden a la vez y sin drama.' },
+            { icon: '✨', text: 'Según ' + nom + ', hoy se ve buen ritmo en la tabla.' },
+            { icon: '🫶', text: nom + ' está pendiente de que no se te pase ninguna.' },
+            { icon: '🎯', text: 'Consejo de ' + nom + ': revisa institución antes de guardar.' },
+            { icon: '💬', text: 'Yo soy ' + nom + ' y vengo a recordarte: respira y sigue.' },
+            { icon: '🌟', text: nom + ' se enorgullece cuando marcas una despachada.' },
+            { icon: '📦', text: 'Con ' + nom + ' de mascota, el escritorio se siente menos solo.' },
+            { icon: '🙌', text: nom + ' y tú: el combo anti-atraso de hoy.' },
+            { icon: '🦊', text: '¡Atención! ' + nom + ' recomienda no dejar campos vacíos.' },
+            { icon: '💛', text: 'Si ' + nom + ' pudiera chocar los cinco, ya lo habría hecho.' }
+          ];
+          extra.push.apply(extra, named);
+        }
+      }
+    } catch (eN) {}
     // ~1 de cada 3 veces prioriza frase de skin si hay
-    if (extra.length && Math.random() < 0.38) {
+    if (extra.length && Math.random() < 0.42) {
       return extra.concat(tips);
     }
     return tips.concat(extra);
@@ -11373,13 +11509,14 @@ function lanzarConfetti() {
   window.onHamsterClick = handleSingleClick;
 
   window.petSkinUnlock = function(skinId) {
-    notify("¡Nueva skin desbloqueada! Clic derecho en mí para cambiar.", "🎨", 5500, "ok", { mood: "happy", confetti: true });
+    if (skinId && typeof window.alproIniciarAdopcion === 'function') {
+      window.alproIniciarAdopcion(skinId, { recienComprada: true });
+      return;
+    }
+    notify("¡Nueva mascota adoptada! Dale un nombre y haz clic derecho para cambiar.", "🐾", 5500, "ok", { mood: "happy", confetti: true });
     if (skinId && typeof window.aplicarSkinHamster === 'function') {
       setTimeout(function() {
         if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster(skinId);
-        if (skinId === 'dumpling' && typeof window.abrirModalColorDumpling === 'function') {
-          setTimeout(function() { window.abrirModalColorDumpling(); }, 500);
-        }
       }, 400);
     }
   };
@@ -11463,7 +11600,7 @@ setTimeout(function() {
    ========================================================= */
 (function initHamsterSkins() {
   var SKIN_META = {
-    hamster: { nombre: 'Hamster Pro', emoji: '🐹' },
+    hamster: { nombre: 'Alprohamster', emoji: '🐹' },
     gato: { nombre: 'Michi', emoji: '🐱' },
     ajolote: { nombre: 'Suave', emoji: '🦎' },
     buho: { nombre: 'Hoo', emoji: '🦉' },
@@ -11995,16 +12132,31 @@ SKIN_SVG.slime =
     var av = document.getElementById('hamsterAvatar');
     if (!av) return;
     var key = skinId || 'hamster';
+    var silent = !!window.__alproSilentSkinSwap;
     if (key === 'dumpling') {
       av.innerHTML = buildDumplingSVG(getDumplingColorKey());
     } else if (key === 'hamster') {
       if (SKIN_SVG.hamster) av.innerHTML = SKIN_SVG.hamster;
+      else {
+        // hamster base: restaurar SVG original si está cacheado
+        try { if (window.__alproHamsterSVGOriginal) av.innerHTML = window.__alproHamsterSVGOriginal; } catch (e0) {}
+      }
     } else if (SKIN_SVG[key]) {
       av.innerHTML = SKIN_SVG[key];
     } else {
       return;
     }
     try { ajustarGorritoSkin(key); } catch (eHat) {}
+    localStorage.setItem('alpro_skin_activa', key);
+    try {
+      var avSkin = document.getElementById('hamsterAvatar');
+      if (avSkin) aplicarRespiracionSkin(avSkin);
+    } catch (eTr) {}
+    if (silent) {
+      // Solo cambia el SVG; la animación de entrada la maneja alproCambiarMascota
+      try { av.style.opacity = '0'; } catch (eOp) {}
+      return;
+    }
     try {
       var av2 = document.getElementById('hamsterAvatar');
       if (av2) av2.classList.add('hamster-breathe');
@@ -12023,15 +12175,11 @@ SKIN_SVG.slime =
         try { inyectarSuenoMascota(); } catch (eZ) {}
       }
     } catch (eLife) {}
-    localStorage.setItem('alpro_skin_activa', key);
-    try {
-      var avSkin = document.getElementById('hamsterAvatar');
-      if (avSkin) aplicarRespiracionSkin(avSkin);
-    } catch (eTr) {}
     var meta = SKIN_META[key] || { nombre: key, emoji: '✨' };
     if (typeof window.playAlproFx === 'function') window.playAlproFx('skin');
-    if (typeof window.petNotify === 'function') {
-      window.petNotify('Skin equipada: ' + meta.nombre, meta.emoji, 3500, 'ok', { mood: 'happy' });
+    if (typeof window.petNotify === 'function' && !window.__alproSkipSkinNotify) {
+      var nomShow = (typeof window.alproNombreMascota === 'function') ? window.alproNombreMascota(key) : meta.nombre;
+      window.petNotify('¡Hola! Soy ' + nomShow, meta.emoji, 3500, 'ok', { mood: 'happy' });
     }
   };
 
@@ -12053,17 +12201,18 @@ SKIN_SVG.slime =
     var compradas = skinIdsComprados();
     var activa = localStorage.getItem('alpro_skin_activa') || 'hamster';
     var html = '<div class="hamster-skin-menu-title">Tu mascota</div>';
-    html += '<button type="button" class="hamster-skin-item' + (activa === 'hamster' ? ' active' : '') + '" data-skin="hamster"><span class="sk-emoji">🐹</span> ' + (SKIN_META.hamster ? SKIN_META.hamster.nombre : 'Hamster Pro') + '</button>';
+    html += '<button type="button" class="hamster-skin-item' + (activa === 'hamster' ? ' active' : '') + '" data-skin="hamster"><span class="sk-emoji">🐹</span> Alprohamster</button>';
     var alguna = false;
     Object.keys(SKIN_META).forEach(function(k) {
       if (k === 'hamster') return;
       if (!compradas[k]) return;
       alguna = true;
       var m = SKIN_META[k];
-      html += '<button type="button" class="hamster-skin-item' + (activa === k ? ' active' : '') + '" data-skin="' + k + '"><span class="sk-emoji">' + m.emoji + '</span> ' + m.nombre + '</button>';
+      var nom = (typeof window.alproNombreMascota === 'function') ? window.alproNombreMascota(k) : m.nombre;
+      html += '<button type="button" class="hamster-skin-item' + (activa === k ? ' active' : '') + '" data-skin="' + k + '"><span class="sk-emoji">' + m.emoji + '</span> ' + nom + '</button>';
     });
     if (!alguna) {
-      html += '<div class="hamster-skin-empty">Aún no tienes skins. Cómpralas en la tienda por 🪙 50 c/u.</div>';
+      html += '<div class="hamster-skin-empty">Aún no adoptaste a nadie. En la tienda puedes adoptar por 🪙.</div>';
     }
     if (compradas['dumpling']) {
       html += '<button type="button" class="hamster-skin-item" data-skin="dumpling-color"><span class="sk-emoji">🎨</span> Color del dumpling</button>';
@@ -12086,7 +12235,8 @@ SKIN_SVG.slime =
           if (typeof window.abrirModalColorDumpling === 'function') window.abrirModalColorDumpling();
           return;
         }
-        window.aplicarSkinHamster(sk);
+        if (typeof window.alproCambiarMascota === 'function') window.alproCambiarMascota(sk);
+        else window.aplicarSkinHamster(sk);
       });
     });
   };
@@ -12100,7 +12250,295 @@ SKIN_SVG.slime =
   });
 })();
 
+/* =========================================================
+   🐾 ADOPCIÓN DE MASCOTAS (nombre + salida/entrada)
+   ========================================================= */
+(function initAlproAdopcion() {
+  var LS_NOMBRES = 'alpro_pet_nombres';
+  var PAW_SVG = '<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">' +
+    '<defs><radialGradient id="alproPawG" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fcd34d"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#c2410c"/></radialGradient>' +
+    '<filter id="alproPawS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#92400e" flood-opacity="0.25"/></filter></defs>' +
+    '<g filter="url(#alproPawS)" fill="url(#alproPawG)">' +
+    '<ellipse cx="22" cy="22" rx="9" ry="11" transform="rotate(-18 22 22)"/>' +
+    '<ellipse cx="40" cy="14" rx="9.5" ry="11.5"/>' +
+    '<ellipse cx="58" cy="22" rx="9" ry="11" transform="rotate(18 58 22)"/>' +
+    '<ellipse cx="14" cy="40" rx="8" ry="10" transform="rotate(-28 14 40)"/>' +
+    '<ellipse cx="66" cy="40" rx="8" ry="10" transform="rotate(28 66 40)"/>' +
+    '<path d="M24 48c0-8 7-14 16-14s16 6 16 14c0 10-7 18-16 18s-16-8-16-18z"/>' +
+    '</g>' +
+    '<ellipse cx="40" cy="52" rx="7" ry="5" fill="#fde68a" opacity=".45"/>' +
+    '</svg>';
 
+  function getNombres() {
+    try { return JSON.parse(localStorage.getItem(LS_NOMBRES) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function setNombre(skinId, nombre) {
+    var o = getNombres();
+    o[skinId] = String(nombre || '').trim().slice(0, 18);
+    try { localStorage.setItem(LS_NOMBRES, JSON.stringify(o)); } catch (e) {}
+  }
+  function metaDe(skinId) {
+    var map = {
+      hamster: { nombre: 'Alprohamster', emoji: '🐹' },
+      gato: { nombre: 'Michi', emoji: '🐱' }, ajolote: { nombre: 'Suave', emoji: '🦎' },
+      buho: { nombre: 'Hoo', emoji: '🦉' }, panda: { nombre: 'Bambú', emoji: '🐼' },
+      conejo: { nombre: 'Bombón', emoji: '🐰' }, robot: { nombre: 'Beep', emoji: '🤖' },
+      mapache: { nombre: 'Bandit', emoji: '🦝' }, pollito: { nombre: 'Pío', emoji: '🐤' },
+      pinguino: { nombre: 'Nieve', emoji: '🐧' }, lobo: { nombre: 'Lunita', emoji: '🐺' },
+      koala: { nombre: 'Euca', emoji: '🐨' }, shiba: { nombre: 'Mochi', emoji: '🐶' },
+      fantasma: { nombre: 'Boo', emoji: '👻' }, pulpo: { nombre: 'Ochy', emoji: '🐙' },
+      slime: { nombre: 'Gomita', emoji: '🟢' }, dumpling: { nombre: 'Rellenito', emoji: '🥟' },
+      mantequilla: { nombre: 'Mante', emoji: '🧈' }, quetzal: { nombre: 'Quetzi', emoji: '🪶' }
+    };
+    return map[skinId] || { nombre: skinId, emoji: '🐾' };
+  }
+  window.alproNombreMascota = function(skinId) {
+    var id = skinId || (localStorage.getItem('alpro_skin_activa') || 'hamster');
+    if (id === 'hamster') return 'Alprohamster';
+    var n = getNombres()[id];
+    if (n) return n;
+    return metaDe(id).nombre;
+  };
+  function nombreUsuario() {
+    try {
+      if (typeof window.alproNombreUsuario === 'function') {
+        var u = window.alproNombreUsuario();
+        if (u) return u;
+      }
+    } catch (e) {}
+    return '';
+  }
+  var FRASES_YO = [
+    '¡Soy {n}! Listo para cuidar las órdenes contigo.',
+    'Me llamo {n}… y sí, ya aprendí dónde está el botón de guardar.',
+    '¡Aquí estoy! {n} entrando al turno.',
+    'Hoy {n} llegó con energía de sobra.',
+    'No soy un emoji: soy {n}, tu mascota adoptada.',
+    '¡Presente! {n} reportándose para el día.',
+    'A {n} le encanta cuando terminas una orden a tiempo.',
+    '{n} promete no comerse los Alprocoins… tal vez.',
+    'Si me buscan, digan: ¡{n} está en servicio!',
+    'Me acomodé en la esquina. Soy {n} y ya soy de la casa.',
+    '¡Hola de nuevo! {n} volvió y trae tips frescos.',
+    'Soy {n}: pequeño, leal y muy pendientito de la tabla.'
+  ];
+  var FRASES_TERCERA = [
+    '¡Miren quién llegó! Es {n}, listo para el turno.',
+    '{n} acaba de entrar y ya está mirando la tabla.',
+    'Atención: {n} se unió al equipo de hoy.',
+    '{n} dice que hoy se despachan muchas — y lo dice en serio.',
+    'El puesto de mascota oficial lo ocupa {n}.',
+    '{n} revisó el checklist… todo en orden (casi).',
+    'Cuando hace falta ánimo, aparece {n}.',
+    '{n} trajo buena vibra y cero drama.',
+    '¿Quién cuida el globito? {n}, por supuesto.',
+    '{n} se acomodó y ya está listo para acompañarte.',
+    'Se abre la cortina… y sale {n}.',
+    '{n} no vino a mirar: vino a echar la mano.'
+  ];
+  var FRASES_JUNTOS = [
+    '{yo} y {n}: el dúo que no deja órdenes atrasadas.',
+    'Gracias por adoptarme, {yo}. Yo soy {n} y ya soy de tu equipo.',
+    '{yo}, con {n} a tu lado el día se siente más liviano.',
+    'Equipo {yo} + {n} activado. ¿Registramos la siguiente?',
+    'Oye {yo}, {n} dice que hoy van a despachar muchas.',
+    '{n} eligió quedarse contigo, {yo}. Buena decisión de ambos.',
+    'Cuando {yo} trabaja, {n} aplaude (en silencio de oficina).',
+    '{yo} y {n} contra el atraso: 2–0 al final del día.',
+    'Si alguien pregunta por el mejor equipo: {yo} y {n}.',
+    '{n} guardó un asiento para {yo}. ¡Empecemos!',
+    '{yo}, {n} ya está aquí. ¿Arrancamos la siguiente orden?',
+    'Turno de {yo} con apoyo total de {n}.'
+  ];
+  function pickFrase(skinId) {
+    var n = window.alproNombreMascota(skinId);
+    var yo = nombreUsuario() || 'tú';
+    var r = Math.random();
+    var pool;
+    if (nombreUsuario() && r < 0.28) pool = FRASES_JUNTOS;
+    else if (r < 0.55) pool = FRASES_TERCERA;
+    else pool = FRASES_YO;
+    var f = pool[Math.floor(Math.random() * pool.length)];
+    return f.replace(/\{n\}/g, n).replace(/\{yo\}/g, yo);
+  }
+  function ensureModal() {
+    if (document.getElementById('alproAdoptModal')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'alproAdoptModal';
+    wrap.className = 'alpro-adopt-overlay';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML =
+      '<div class="alpro-adopt-card" role="dialog" aria-labelledby="alproAdoptTitle">' +
+        '<div class="alpro-adopt-paw">' + PAW_SVG + '</div>' +
+        '<h3 id="alproAdoptTitle">¡Bienvenida a casa!</h3>' +
+        '<p class="alpro-adopt-sub">Tu nuevo compañero ya es de la familia.<br>¿Cómo se va a llamar?</p>' +
+        '<div class="alpro-adopt-emoji" id="alproAdoptEmoji">🐾</div>' +
+        '<input type="text" id="alproAdoptInput" maxlength="18" placeholder="Ej. Canela, Pixel, Nube…" autocomplete="off" />' +
+        '<p class="alpro-adopt-hint">El nombre queda para siempre — elígelo con cariño.</p>' +
+        '<button type="button" class="alpro-adopt-btn" id="alproAdoptBtn">¡Listo, es oficial!</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function(e) {
+      if (e.target === wrap) { /* no cerrar al fondo: debe nombrar */ }
+    });
+    document.getElementById('alproAdoptBtn').addEventListener('click', confirmarNombre);
+    document.getElementById('alproAdoptInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') confirmarNombre();
+    });
+  }
+  var _pendingSkin = null;
+  var _pendingOpts = null;
+  function abrirModalNombre(skinId, opts) {
+    if (!skinId || skinId === 'hamster') return;
+    ensureModal();
+    _pendingSkin = skinId;
+    _pendingOpts = opts || {};
+    var meta = metaDe(skinId);
+    var modal = document.getElementById('alproAdoptModal');
+    var input = document.getElementById('alproAdoptInput');
+    var em = document.getElementById('alproAdoptEmoji');
+    var title = document.getElementById('alproAdoptTitle');
+    if (em) em.textContent = meta.emoji;
+    if (title) title.textContent = _pendingOpts.recienComprada ? '¡Bienvenida a casa!' : '¡Es hora de presentarse!';
+    if (input) {
+      // Nombre vacío por defecto: el usuario elige (no reusar nombre de catálogo)
+      input.value = getNombres()[skinId] || '';
+      input.placeholder = 'Escribe su nombre…';
+    }
+    modal.classList.add('visible');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(function() { try { input.focus(); input.select(); } catch (e) {} }, 80);
+  }
+  function confirmarNombre() {
+    var input = document.getElementById('alproAdoptInput');
+    var nom = input ? String(input.value || '').trim() : '';
+    if (!nom || nom.length < 2) {
+      if (input) { input.classList.add('alpro-adopt-shake'); setTimeout(function(){ input.classList.remove('alpro-adopt-shake'); }, 400); }
+      return;
+    }
+    var skinId = _pendingSkin;
+    if (!skinId) return;
+    setNombre(skinId, nom);
+    var modal = document.getElementById('alproAdoptModal');
+    if (modal) { modal.classList.remove('visible'); modal.setAttribute('aria-hidden', 'true'); }
+    hacerCambioConSalida(skinId, { agradecer: true, recienComprada: !!( _pendingOpts && _pendingOpts.recienComprada) });
+    _pendingSkin = null;
+    _pendingOpts = null;
+  }
+  function walkOutOnly(cb) {
+    var av = document.getElementById('hamsterAvatar');
+    if (!av) { if (cb) cb(); return; }
+    try {
+      av.classList.remove('hamster-walk-in', 'hamster-walk-in-fast', 'hamster-breathe', 'hamster-breathe-squish',
+        'hamster-hop', 'hamster-hop-high', 'hamster-wiggle', 'hamster-look-left', 'hamster-look-right');
+      void av.offsetWidth;
+      av.classList.add('hamster-walk-out');
+      var done = false;
+      function fin() {
+        if (done) return;
+        done = true;
+        try { av.removeEventListener('animationend', fin); } catch (e) {}
+        av.style.opacity = '0';
+        if (cb) cb();
+      }
+      av.addEventListener('animationend', fin);
+      setTimeout(fin, 1700);
+    } catch (e) { if (cb) cb(); }
+  }
+  function walkInThen(cb) {
+    var av = document.getElementById('hamsterAvatar');
+    if (!av) { if (cb) cb(); return; }
+    try {
+      av.style.opacity = '1';
+      av.classList.remove('hamster-walk-out');
+      void av.offsetWidth;
+      av.classList.add('hamster-walk-in');
+      var done = false;
+      function fin() {
+        if (done) return;
+        done = true;
+        try { av.removeEventListener('animationend', fin); } catch (e) {}
+        av.classList.remove('hamster-walk-in');
+        try { av.classList.add('hamster-breathe'); } catch (e2) {}
+        if (cb) cb();
+      }
+      av.addEventListener('animationend', fin);
+      setTimeout(fin, 1600);
+    } catch (e) { if (cb) cb(); }
+  }
+  function hacerCambioConSalida(skinId, opts) {
+    opts = opts || {};
+    window.__alproSkipSkinNotify = true;
+    walkOutOnly(function() {
+      // Swap invisible: sin brillo, hop ni pop
+      window.__alproSilentSkinSwap = true;
+      try {
+        if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster(skinId);
+      } finally {
+        window.__alproSilentSkinSwap = false;
+        window.__alproSkipSkinNotify = false;
+      }
+      var av = document.getElementById('hamsterAvatar');
+      if (av) {
+        av.style.opacity = '0';
+        try {
+          av.classList.remove('pop-anim', 'hamster-hop', 'hamster-hop-high', 'hamster-walk-out', 'hamster-walk-in');
+        } catch (eC) {}
+      }
+      setTimeout(function() {
+        walkInThen(function() {
+          var meta = metaDe(skinId);
+          var frase = pickFrase(skinId);
+          // Celebración tipo compra/color: destello + estrellitas (ya con la mascota nueva visible)
+          try {
+            if (typeof playAlproCelebrate === 'function') playAlproCelebrate('skin');
+            else if (typeof window.playAlproFx === 'function') window.playAlproFx('skin');
+          } catch (eFx) {}
+          try {
+            var av2 = document.getElementById('hamsterAvatar');
+            if (av2) {
+              av2.classList.remove('pop-anim');
+              void av2.offsetWidth;
+              av2.classList.add('pop-anim');
+            }
+            if (typeof mascotaPlayAnim === 'function') mascotaPlayAnim('hamster-hop-high', 900);
+          } catch (eHop) {}
+          if (typeof window.petNotify === 'function') {
+            window.petNotify(frase, meta.emoji, 5600, 'ok', { mood: 'happy', confetti: true });
+          }
+          if (skinId === 'dumpling' && opts.recienComprada && typeof window.abrirModalColorDumpling === 'function') {
+            setTimeout(function() { window.abrirModalColorDumpling(); }, 700);
+          }
+        });
+      }, 120);
+    });
+  }
+  window.alproIniciarAdopcion = function(skinId, opts) {
+    if (!skinId || skinId === 'hamster') {
+      if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster('hamster');
+      return;
+    }
+    var ya = getNombres()[skinId];
+    if (ya && !(opts && opts.forzarNombre)) {
+      hacerCambioConSalida(skinId, opts || {});
+      return;
+    }
+    abrirModalNombre(skinId, opts || {});
+  };
+  window.alproCambiarMascota = function(skinId) {
+    if (!skinId) return;
+    if (skinId === 'hamster') {
+      hacerCambioConSalida('hamster', {});
+      return;
+    }
+    var ya = getNombres()[skinId];
+    if (!ya) {
+      abrirModalNombre(skinId, { recienComprada: false });
+      return;
+    }
+    hacerCambioConSalida(skinId, {});
+  };
+})();
 
 /* =========================================================
    🎛️ PERSONALIZACIÓN UX (tienda · inventario clic derecho)
@@ -16672,24 +17110,24 @@ const premios = [
     { id: 291, nombre: "Frase: ★ Holográfica", precio: 70, emoji: "💎", colorBadge: "#fae8ff", colorTexto: "#86198f", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "frase", prefValue: "holo", desc: "Frase holográfica premium" },
     { id: 292, nombre: "Frase: ★ Neón", precio: 70, emoji: "🔮", colorBadge: "#cffafe", colorTexto: "#0e7490", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "frase", prefValue: "neon", desc: "Frase neón brillante premium" },
     // —— Mascotas (skins) ——
-    { id: 101, nombre: "Skin: Michi", precio: 40, emoji: "🐱", colorBadge: "#ffedd5", colorTexto: "#c2410c", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "gato", desc: "Desbloquea a Michi, tu gato travieso" },
-    { id: 102, nombre: "Skin: Suave", precio: 40, emoji: "🦎", colorBadge: "#fce7f3", colorTexto: "#be185d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "ajolote", desc: "Desbloquea a Suave, el ajolote tierno" },
-    { id: 103, nombre: "Skin: Hoo", precio: 40, emoji: "🦉", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "buho", desc: "Desbloquea a Hoo, el búho mentor" },
-    { id: 104, nombre: "Skin: Bambú", precio: 40, emoji: "🐼", colorBadge: "#f1f5f9", colorTexto: "#334155", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "panda", desc: "Desbloquea a Bambú, el panda amable" },
-    { id: 105, nombre: "Skin: Bombón", precio: 40, emoji: "🐰", colorBadge: "#fdf2f8", colorTexto: "#9d174d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "conejo", desc: "Desbloquea a Bombón, el conejo saltarín" },
-    { id: 106, nombre: "Skin: Beep", precio: 40, emoji: "🤖", colorBadge: "#e0f2fe", colorTexto: "#0369a1", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "robot", desc: "Desbloquea a Beep, el robot de sincronización" },
-    { id: 107, nombre: "Skin: Bandit", precio: 40, emoji: "🦝", colorBadge: "#f5f5f4", colorTexto: "#57534e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mapache", desc: "Desbloquea a Bandit, el mapache detective" },
-    { id: 108, nombre: "Skin: Pío", precio: 40, emoji: "🐤", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pollito", desc: "Desbloquea a Pío, el pollito matutino" },
-    { id: 109, nombre: "Skin: Nieve", precio: 40, emoji: "🐧", colorBadge: "#e2e8f0", colorTexto: "#0f172a", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pinguino", desc: "Desbloquea a Nieve, el pingüino elegante" },
-    { id: 110, nombre: "Skin: Lunita", precio: 40, emoji: "🐺", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "lobo", desc: "Desbloquea a Lunita, el lobito de equipo" },
-    { id: 111, nombre: "Skin: Euca", precio: 40, emoji: "🐨", colorBadge: "#f1f5f9", colorTexto: "#475569", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "koala", desc: "Desbloquea a Euca, el koala modo noche" },
-    { id: 112, nombre: "Skin: Mochi", precio: 40, emoji: "🐶", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "shiba", desc: "Desbloquea a Mochi, el shiba energético" },
-    { id: 113, nombre: "Skin: Boo", precio: 40, emoji: "👻", colorBadge: "#f8fafc", colorTexto: "#64748b", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "fantasma", desc: "Desbloquea a Boo, el fantasma secreto" },
-    { id: 114, nombre: "Skin: Ochy", precio: 40, emoji: "🐙", colorBadge: "#f3e8ff", colorTexto: "#6b21a8", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pulpo", desc: "Desbloquea a Ochy, el pulpo multitarea" },
-    { id: 115, nombre: "Skin: Gomita", precio: 40, emoji: "🟢", colorBadge: "#ccfbf1", colorTexto: "#0f766e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "slime", desc: "Desbloquea a Gomita, el slime raro" },
-    { id: 116, nombre: "Skin: Rellenito", precio: 40, emoji: "🥟", colorBadge: "#dcfce7", colorTexto: "#166534", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "dumpling", desc: "Desbloquea a Rellenito, el dumpling squishy" },
-    { id: 117, nombre: "Skin: Mante", precio: 40, emoji: "🧈", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mantequilla", desc: "Desbloquea a Mante, la mantequilla squishy" },
-    { id: 118, nombre: "Skin: Quetzi", precio: 30, emoji: "🪶", colorBadge: "#d1fae5", colorTexto: "#047857", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "quetzal", desc: "Desbloquea a Quetzi, el quetzal tierno de Guatemala" },
+    { id: 101, nombre: "¡Adóptame!", precio: 40, emoji: "🐱", colorBadge: "#ffedd5", colorTexto: "#c2410c", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "gato", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 102, nombre: "¡Adóptame!", precio: 40, emoji: "🦎", colorBadge: "#fce7f3", colorTexto: "#be185d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "ajolote", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 103, nombre: "¡Adóptame!", precio: 40, emoji: "🦉", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "buho", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 104, nombre: "¡Adóptame!", precio: 40, emoji: "🐼", colorBadge: "#f1f5f9", colorTexto: "#334155", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "panda", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 105, nombre: "¡Adóptame!", precio: 40, emoji: "🐰", colorBadge: "#fdf2f8", colorTexto: "#9d174d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "conejo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 106, nombre: "¡Adóptame!", precio: 40, emoji: "🤖", colorBadge: "#e0f2fe", colorTexto: "#0369a1", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "robot", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 107, nombre: "¡Adóptame!", precio: 40, emoji: "🦝", colorBadge: "#f5f5f4", colorTexto: "#57534e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mapache", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 108, nombre: "¡Adóptame!", precio: 40, emoji: "🐤", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pollito", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 109, nombre: "¡Adóptame!", precio: 40, emoji: "🐧", colorBadge: "#e2e8f0", colorTexto: "#0f172a", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pinguino", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 110, nombre: "¡Adóptame!", precio: 40, emoji: "🐺", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "lobo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 111, nombre: "¡Adóptame!", precio: 40, emoji: "🐨", colorBadge: "#f1f5f9", colorTexto: "#475569", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "koala", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 112, nombre: "¡Adóptame!", precio: 40, emoji: "🐶", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "shiba", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 113, nombre: "¡Adóptame!", precio: 40, emoji: "👻", colorBadge: "#f8fafc", colorTexto: "#64748b", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "fantasma", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 114, nombre: "¡Adóptame!", precio: 40, emoji: "🐙", colorBadge: "#f3e8ff", colorTexto: "#6b21a8", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pulpo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 115, nombre: "¡Adóptame!", precio: 40, emoji: "🟢", colorBadge: "#ccfbf1", colorTexto: "#0f766e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "slime", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 116, nombre: "¡Adóptame!", precio: 40, emoji: "🥟", colorBadge: "#dcfce7", colorTexto: "#166534", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "dumpling", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 117, nombre: "¡Adóptame!", precio: 40, emoji: "🧈", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mantequilla", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 118, nombre: "¡Adóptame!", precio: 30, emoji: "🪶", colorBadge: "#d1fae5", colorTexto: "#047857", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "quetzal", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
     // —— Antojos (se pueden volver a comprar) ——
     { id: 1, nombre: "Gomitas", precio: 190, emoji: "🍬", colorBadge: "#fef3c7", colorTexto: "#d97706", esUnico: false, prefijo: "GM", desc: "Disfruta tu dosis de dulce diaria" },
     { id: 2, nombre: "Maní", precio: 190, emoji: "🥜", colorBadge: "#ffedd5", colorTexto: "#ea580c", esUnico: false, prefijo: "MN", desc: "El snack perfecto de media tarde" },
@@ -17209,7 +17647,7 @@ function renderizarTiendaAlpro() {
     const tabsMeta = [
         { id: 'antojos', label: '🍬 Antojos', hint: 'Snacks y cosas que se pueden comprar varias veces' },
         { id: 'unicos', label: '🎁 Únicos', hint: 'Productos físicos de una sola vez' },
-        { id: 'mascotas', label: '🐹 Mascotas', hint: 'Skins para tu compañero' },
+        { id: 'mascotas', label: '🐾 Adoptar', hint: 'Adopta un compañero y ponle nombre' },
         { id: 'personalizacion', label: '🎛️ Personalización', hint: 'Colores, fondos, frases y más' }
     ];
 
@@ -17308,14 +17746,16 @@ function renderizarTiendaAlpro() {
         const precioFormateado = item.precio.toLocaleString('en-US');
         let estiloDelEmoji = item.efectoEmoji ? item.efectoEmoji : "";
         const esFuente = !!(item.prefKey === 'font_ui' || item.prefKey === 'font_print' || item.fontStack);
+        const esMascotaAdopt = item.tipo === 'skin';
         const previewAa = esFuente ? 'Ag' : item.emoji;
         const fontClass = esFuente && item.prefValue ? (' tienda-font-aa tienda-aa-' + String(item.prefValue).replace(/[^a-z0-9_-]/gi,'')) : (esFuente ? ' tienda-font-aa' : '');
         const styleAa = esFuente
           ? ('font-family:' + (item.fontStack || 'inherit') + ';')
           : '';
+        const emojiWrapClass = esMascotaAdopt && !yaCanjeadoPermanente ? ' alpro-emoji-adopt' : '';
 
         divItem.innerHTML = `
-            <div class="contenedor-emoji-item${fontClass}" style="margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.55' : '1'}; ${estiloDelEmoji}${styleAa}">
+            <div class="contenedor-emoji-item${fontClass}${emojiWrapClass}" style="margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.55' : '1'}; ${estiloDelEmoji}${styleAa}">
                 ${previewAa}
                 ${item.desc ? `<div class="tooltip-desc-sutil">${item.desc}</div>` : ''}
             </div>
@@ -17477,7 +17917,7 @@ function procesarCarrito() {
     // Mínimo 350 solo aplica a productos físicos (snacks / objetos)
     if (totalFisico > 0 && totalFisico < 350) {
         if (typeof alproAlert === 'function') {
-            alproAlert('Los productos físicos requieren un mínimo de 350 🪙.\nSkins y personalización no tienen mínimo.\nEntrega de físicos: los lunes.');
+            alproAlert('Los productos físicos requieren un mínimo de 350 🪙.\nMascotas y personalización no tienen mínimo.\nEntrega de físicos: los lunes.');
         }
         return;
     }
