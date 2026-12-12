@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-08c';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-12a';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,12 @@
 
         /* --- AJUSTE GLOBAL PARA EVITAR DESFASES --- */
         * { box-sizing: border-box; }
+
+        /* Select responsable: transición suave de color (sin borde/anillo extra al foco) */
+        select {
+          transition: background-color 0.35s ease, color 0.35s ease, border-color 0.3s ease;
+        }
+
 
         /* --- MODAL ESTILOS --- */
         .modal-overlay {
@@ -122,15 +128,15 @@ button.delete-button-art:hover .trash-svg {
         }
         .shake { animation: shake 0.4s ease-in-out; border-top-color: #dc2626 !important; }
 
-        /* Atrasadas: fondo FIJO + solo pulso del borde izquierdo (barato).
-           Antes se animaba background-color en TODA la fila → repaint masivo y bajos FPS. */
+        /* Atrasadas: rojo alerta claro (se distingue de pasteles personales como Danna).
+           Solo pulsa el borde izquierdo → barato en CPU. */
         @keyframes pulse-red-edge {
-            0%, 100% { box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.55); }
-            50% { box-shadow: inset 7px 0 0 rgba(185, 28, 28, 1); }
+            0%, 100% { box-shadow: inset 8px 0 0 rgba(185, 28, 28, 0.65); }
+            50% { box-shadow: inset 8px 0 0 rgba(153, 27, 27, 1); }
         }
         tr.alerta-total {
-            background-color: #fecaca !important;
-            box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.75);
+            background-color: #fee2e2 !important;
+            box-shadow: inset 8px 0 0 rgba(185, 28, 28, 0.85);
             animation: pulse-red-edge 2.4s ease-in-out infinite !important;
         }
         tr.alerta-total > td {
@@ -138,7 +144,7 @@ button.delete-button-art:hover .trash-svg {
         }
         html.alpro-filas-static tr.alerta-total {
             animation: none !important;
-            box-shadow: inset 7px 0 0 rgba(220, 38, 38, 0.85);
+            box-shadow: inset 8px 0 0 rgba(153, 27, 27, 0.95);
         }
         @media (prefers-reduced-motion: reduce) {
             tr.alerta-total { animation: none !important; }
@@ -611,7 +617,11 @@ tr.fila-estilo-cross > td select { background: #f5f3ff !important; color: #5b21b
         .btn-filtro.activo-preparando { background: #8b5cf6; }
         .btn-filtro.activo-atraso { background: #dc2626 !important; box-shadow: 0 0 10px #dc2626; }
 
-        .alerta-atraso { color: #ff0000 !important; font-weight: 900 !important; text-decoration: none !important; font-size: 1.1rem; }
+        .alerta-atraso { color: #b91c1c !important; font-weight: 900 !important; text-decoration: none !important; font-size: inherit; }
+        tr.alerta-total > td { color: #b91c1c !important; }
+        tr.alerta-total > td select { color: #b91c1c !important; border-color: rgba(185,28,28,0.28) !important; }
+        tr.alerta-total > td small { color: #991b1b !important; opacity: 0.9; }
+        tr.alerta-total > td:first-child { font-weight: 900 !important; font-size: inherit !important; }
 
         .mood-container { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; padding: 10px; background: rgba(120, 120, 120, 0.1); border-radius: 50px; }
         .mood-face { font-size: 35px; min-width: 45px; text-align: center; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -621,11 +631,108 @@ tr.fila-estilo-cross > td select { background: #f5f3ff !important; color: #5b21b
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.85em; }
         
-        .fila-despachada { background-color: #dcfce7 !important; color: #166534 !important; opacity: 0.9; }
-        .fila-despachada td { color: #166534 !important; } /* Asegura color en despachados */
+        .fila-despachada {
+          background-color: #dcfce7 !important;
+          color: #166534 !important;
+          opacity: 0.95;
+        }
+        .fila-despachada td { color: #166534 !important; }
+        /* Transición suave al cambiar color de fila (despacho / responsable) */
+        #tablaBody tr {
+          transition: background-color 0.45s ease, color 0.35s ease, box-shadow 0.4s ease, opacity 0.35s ease;
+        }
+        #tablaBody tr > td {
+          transition: color 0.35s ease, background-color 0.35s ease;
+        }
         
         .check-axel { width: 18px; height: 18px; cursor: pointer; accent-color: #10b981; vertical-align: middle; }
 .label-axel { font-size: 0.65em; color: var(--placeholder); display: block; font-weight: normal; margin-top: 2px; }
+
+/* Check despachado — un poco más chico; animación fluida al marcar y al desmarcar */
+.alpro-check {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  font-size: 1rem;
+  user-select: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+.alpro-check input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+.alpro-check .checkmark {
+  --clr: #0B6E4F;
+  position: relative;
+  top: 0;
+  left: 0;
+  height: 1.15em;
+  width: 1.15em;
+  background-color: #d1d5db;
+  border-radius: 50%;
+  transition: background-color 0.32s ease, border-radius 0.38s cubic-bezier(0.34, 1.2, 0.64, 1),
+              box-shadow 0.35s ease, transform 0.32s ease;
+  display: block;
+  transform: rotate(0deg) scale(1);
+}
+.alpro-check input:checked ~ .checkmark {
+  background-color: var(--clr);
+  border-radius: 0.4rem;
+  animation: alpro-check-pulse 480ms ease-in-out;
+}
+.alpro-check .checkmark:after {
+  content: "";
+  position: absolute;
+  left: 0.38em;
+  top: 0.18em;
+  width: 0.26em;
+  height: 0.48em;
+  border: solid #E0E0E2;
+  border-width: 0 0.14em 0.14em 0;
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s, opacity 0.18s ease;
+}
+.alpro-check input:checked ~ .checkmark:after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+}
+@keyframes alpro-check-pulse {
+  0% { box-shadow: 0 0 0 0 #0B6E4F90; transform: rotate(14deg) scale(0.92); }
+  45% { transform: rotate(-10deg) scale(1.06); }
+  70% { box-shadow: 0 0 0 7px #0B6E4F40; transform: rotate(4deg) scale(1.02); }
+  100% { box-shadow: 0 0 0 0 transparent; transform: rotate(0) scale(1); }
+}
+.fila-despachada .alpro-check .checkmark {
+  --clr: #166534;
+}
+tr.alerta-total .alpro-check .checkmark {
+  background-color: #fca5a5;
+}
+tr.alerta-total .alpro-check input:checked ~ .checkmark {
+  --clr: #b91c1c;
+}
+
+/* Iconos de movimiento rellenos — heredan color de la fila */
+.alpro-ico-mov {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  vertical-align: -0.1em;
+  margin-right: 0.22em;
+  flex-shrink: 0;
+}
+.alpro-ico-mov svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+  stroke: none;
+}
 
 .oculto { display: none !important; }
 
@@ -1053,6 +1160,172 @@ th { background: var(--primary); color: white; text-transform: uppercase; }
 .hamster-skin-item:hover { background: rgba(59,130,246,.12); }
 .hamster-skin-item.active { background: rgba(16,185,129,.15); outline: 1px solid rgba(16,185,129,.35); }
 .hamster-skin-item .sk-emoji { font-size: 16px; line-height: 1; }
+/* Tienda: emoji de mascota temblando suavecito (emocionado) */
+@keyframes alpro-emoji-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-7deg) scale(1.04); }
+  40% { transform: rotate(6deg) scale(1.02); }
+  60% { transform: rotate(-5deg) scale(1.05); }
+  80% { transform: rotate(4deg) scale(1.02); }
+}
+.alpro-emoji-adopt {
+  display: inline-block;
+  font-size: 2.55rem !important;
+  line-height: 1;
+  animation: alpro-emoji-wiggle 1.8s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+.alpro-orden-chip {
+  border: 1.5px solid var(--border, #cbd5e1);
+  background: var(--input-bg, #fff);
+  color: var(--text-main, #334155);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.15s ease;
+  line-height: 1.2;
+}
+.alpro-orden-chip-on {
+  border-color: var(--primary, #1e3a8a);
+  background: color-mix(in srgb, var(--primary, #1e3a8a) 14%, transparent);
+  color: var(--primary, #1e3a8a);
+}
+.alpro-badge-sn {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  background: #e2e8f0;
+  color: #475569;
+}
+[data-theme="dark"] .alpro-badge-sn {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+/* Modal adopción tematizado */
+.alpro-adopt-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.alpro-adopt-overlay.visible {
+  display: flex;
+}
+.alpro-adopt-card {
+  width: 100%;
+  max-width: 380px;
+  border-radius: 28px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(253, 224, 71, 0.45), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(167, 243, 208, 0.35), transparent 50%),
+    linear-gradient(165deg, #fffef5 0%, #ffffff 45%, #f0fdf4 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.5);
+  box-shadow:
+    0 25px 60px rgba(120, 53, 15, 0.12),
+    0 0 0 1px rgba(255,255,255,0.8) inset,
+    0 1px 0 rgba(255,255,255,0.9) inset;
+  font-family: var(--font-ui, system-ui, sans-serif);
+  color: #1e293b;
+  animation: alpro-adopt-in 0.38s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+@keyframes alpro-adopt-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.alpro-adopt-paw { margin-bottom: 10px; line-height: 0; filter: drop-shadow(0 4px 8px rgba(180, 83, 9, 0.2)); }
+.alpro-adopt-card h3 {
+  margin: 2px 0 6px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #9a3412;
+}
+.alpro-adopt-sub {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: #57534e;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.alpro-adopt-emoji {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 14px;
+  animation: alpro-emoji-wiggle 1.6s ease-in-out infinite;
+}
+.alpro-adopt-card input {
+  width: 100%;
+  border: 2px solid #fcd34d;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.alpro-adopt-card input:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+}
+.alpro-adopt-hint {
+  margin: 10px 0 14px;
+  font-size: 0.72rem;
+  color: #a8a29e;
+}
+.alpro-adopt-btn {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
+  transition: transform 0.15s, filter 0.15s;
+}
+.alpro-adopt-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.alpro-adopt-btn:active { transform: translateY(0); }
+@keyframes alpro-adopt-shake-x {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.alpro-adopt-shake { animation: alpro-adopt-shake-x 0.35s ease; border-color: #ef4444 !important; }
+[data-theme="dark"] .alpro-adopt-card {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(245, 158, 11, 0.2), transparent 55%),
+    linear-gradient(165deg, #1c1917 0%, #0f172a 50%, #052e16 100%);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #f1f5f9;
+}
+[data-theme="dark"] .alpro-adopt-card h3 { color: #fbbf24; }
+[data-theme="dark"] .alpro-adopt-sub { color: #a8a29e; }
+[data-theme="dark"] .alpro-adopt-card input {
+  background: #1e293b; color: #f8fafc; border-color: #b45309;
+}
+
 .hamster-skin-empty {
   padding: 10px 8px;
   font-size: 11px;
@@ -6699,13 +6972,23 @@ tbody.animar-entrada {
             
             <div id="seccionPaso1">
                 <div class="form-grid">
-                    <div><label>NO. DE ORDEN:</label><input type="number" id="orden" placeholder="Ej: 15646" min="0" onwheel="this.blur()" required></div>
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <label style="margin:0;">NO. DE ORDEN:</label>
+                        <div class="alpro-orden-modo" style="display:flex;gap:5px;flex-shrink:0;">
+                          <button type="button" id="btnOrdenSi" class="alpro-orden-chip alpro-orden-chip-on" onclick="alproSetModoOrden(true)">Sí tiene N°</button>
+                          <button type="button" id="btnOrdenNo" class="alpro-orden-chip" onclick="alproSetModoOrden(false)">No tiene N°</button>
+                        </div>
+                      </div>
+                      <input type="text" id="orden" placeholder="Ej: 15646" inputmode="numeric" autocomplete="off" required>
+                      <small id="hintOrdenSN" style="display:none;color:#64748b;font-size:0.75rem;font-weight:600;margin-top:4px;">Código interno · no es N° de compra</small>
+                    </div>
                     <div><label>FECHA DE IMPRESIÓN:</label><input type="date" id="fecha" required></div>
-                    <div><label>INSTITUCIÓN:</label><input type="text" id="institucion" placeholder="Nombre de la entidad" required></div>
+                    <div><label>INSTITUCIÓN:</label><input type="text" id="institucion" placeholder="Nombre de la entidad" required onblur="this.value=String(this.value||'').trim().toUpperCase()"></div>
                     <div>
                         <label>PERSONA QUE RECIBIÓ:</label>
                         <div style="display: flex; gap: 8px;">
-                            <input type="text" id="persona" placeholder="Tu nombre" required>
+                            <input type="text" id="persona" placeholder="Tu nombre" required onblur="this.value=String(this.value||'').trim().toUpperCase()" onchange="this.value=String(this.value||'').trim().toUpperCase()">
                             <button type="button" id="btnProducto" class="btn-producto" onclick="abrirModalProducto()">📝</button>
                         </div>
                     </div>
@@ -8588,7 +8871,32 @@ window.onload = () => {
     }
 };
 
-      function abrirModalAnular(numOrden) {
+      // Busca la fila exacta (uid) o, si no hay uid, la activa / anulada según haga falta.
+      // Evita el bug de varias 1406 donde find() tomaba siempre la primera.
+      function alproEnsureUid(it) {
+            if (!it) return '';
+            if (it.uid) return String(it.uid);
+            it.uid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            return String(it.uid);
+      }
+      function alproFindItem(numOrden, opts) {
+            opts = opts || {};
+            var uid = opts.uid ? String(opts.uid) : '';
+            var list = Array.isArray(datosLocales) ? datosLocales : [];
+            if (uid) {
+              var byUid = list.find(function(d){ return d && String(d.uid || '') === uid; });
+              if (byUid) return byUid;
+            }
+            var num = numOrden != null ? String(numOrden) : '';
+            if (opts.preferAnulada) {
+              return list.find(function(d){ return d && String(d.orden) === num && d.responsable === 'ANULADA'; })
+                || list.find(function(d){ return d && String(d.orden) === num; });
+            }
+            // Por defecto: fila activa (no anulada)
+            return list.find(function(d){ return d && String(d.orden) === num && d.responsable !== 'ANULADA'; })
+              || list.find(function(d){ return d && String(d.orden) === num; });
+      }
+      function abrirModalAnular(numOrden, uidOpt) {
             const modal = document.getElementById('modalConfirm');
             const frame = document.getElementById('modalFrame');
             const title = document.getElementById('modalTitle');
@@ -8597,8 +8905,9 @@ window.onload = () => {
             const contenedorMotivo = document.getElementById('contenedorMotivo');
             const inputMotivo = document.getElementById('motivoAnulacion');
             
-            const item = datosLocales.find(d => d.orden.toString() === numOrden.toString());
+            const item = alproFindItem(numOrden, { uid: uidOpt });
             const esAnulada = item && item.responsable === "ANULADA";
+            const itemUid = item ? alproEnsureUid(item) : '';
 
             // ✨ Limpiamos clases de animación viejas antes de abrir
             frame.classList.remove('animacion-zoom-out');
@@ -8616,7 +8925,7 @@ window.onload = () => {
                 btnSi.className = "btn-modal-plano btn-modal-recuperar";
                 btnSi.style.border = "none"; btnSi.style.boxShadow = "none"; btnSi.style.transform = "none"; btnSi.style.textShadow = "none";
                 
-                btnSi.onclick = function() { recuperarOrden(numOrden); cerrarModal(); };
+                btnSi.onclick = function() { recuperarOrden(numOrden, itemUid); cerrarModal(); };
             } else {
                 // Muestra el campo de texto y lo limpia para la nueva anulación
                 contenedorMotivo.style.display = 'block';
@@ -8661,7 +8970,7 @@ window.onload = () => {
                         inputMotivo.focus();
                         return;
                     }
-                    anularOrden(numOrden, motivoTexto, quienTexto); 
+                    anularOrden(numOrden, motivoTexto, quienTexto, itemUid); 
                     cerrarModal(); 
                 };
             }
@@ -8692,16 +9001,21 @@ window.onload = () => {
             }, 180);
         }
 
-      function anularOrden(numOrden, motivo, quien) {
-            const item = datosLocales.find(d => d.orden.toString() === numOrden.toString());
+      function anularOrden(numOrden, motivo, quien, uidOpt) {
+            // Solo la fila activa de ese número (nunca una ya anulada)
+            const item = alproFindItem(numOrden, { uid: uidOpt, preferAnulada: false });
             if (!item) return;
+            if (item.responsable === 'ANULADA') {
+              showToast("Esa orden ya está anulada.", true);
+              return;
+            }
             
-            // 📅 Generamos la fecha del día del cambio
             const hoy = new Date();
             const fechaFormateada = hoy.toLocaleDateString('es-GT', {day: '2-digit', month: '2-digit', year: 'numeric'});
+            const horaActual = hoy.toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
             const quienTxt = (quien && String(quien).trim()) ? String(quien).trim() : '';
             
-            // 🔥 "10/07/2026 - Motivo (anuló: Carmen)"
+            // "10/12/2026 - Motivo (anuló: Dan)"
             item.movimiento = quienTxt
               ? (fechaFormateada + ' - ' + motivo + ' (anuló: ' + quienTxt + ')')
               : (fechaFormateada + ' - ' + motivo);
@@ -8709,8 +9023,9 @@ window.onload = () => {
             item.ultimoMov = "ANULADA";
             item.responsable = "ANULADA";
             item.despachado = false;
-            // item.hora = horaActual; // 👈 Lo dejamos intacto o que el servidor lo maneje para que no falle la actualización
+            item.hora = horaActual;
             item.miCambioReciente = Date.now();
+            alproEnsureUid(item);
             
             save();
             alproEnviarOrdenNube(item);
@@ -8719,14 +9034,16 @@ window.onload = () => {
             showToast("🚫 Orden " + numOrden + " anulada.");
         }
 
-        function recuperarOrden(numOrden) {
-            const item = datosLocales.find(d => d.orden.toString() === numOrden.toString());
+        function recuperarOrden(numOrden, uidOpt) {
+            const item = alproFindItem(numOrden, { uid: uidOpt, preferAnulada: true });
+            if (!item) return;
             const horaActual = new Date().toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
             item.responsable = "Dan"; 
             item.movimiento = "✅ RECUPERADA";
             item.ultimoMov = "RECUPERADA";
             item.hora = horaActual;
             item.miCambioReciente = Date.now();
+            alproEnsureUid(item);
             save();
             alproEnviarOrdenNube(item);
             showToast("✅ Orden " + numOrden + " recuperada.");
@@ -8820,7 +9137,13 @@ function ejecutarRenderTabla() {
             tr.className = getStyleClass(item.responsable);
         }
 
-        tr.addEventListener('contextmenu', function(e) { e.preventDefault(); abrirModalAnular(item.orden); });
+        try { alproEnsureUid(item); } catch (eU) {}
+        tr.dataset.orden = String(item.orden);
+        tr.dataset.uid = String(item.uid || '');
+        tr.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          abrirModalAnular(item.orden, item.uid || tr.dataset.uid);
+        });
 
         const textoExtra = esDudaAxel ? " - <b style='color:#e65100; font-size:1.1em;'>¿YA SE DESPACHÓ?</b>" : "";
         let contenidoColumnaListo = "";
@@ -8828,7 +9151,10 @@ function ejecutarRenderTabla() {
         {
             const warn = (!esAxel && esAntigua) ? `<span style="font-size:0.95rem;margin-left:2px;" title="Orden con atraso">⚠️</span>` : '';
             const checkHtml = esAxel
-              ? `<input type="checkbox" class="check-axel" ${item.despachado ? 'checked' : ''} onclick="toggle('${item.orden}')" title="Marcar despachado">`
+              ? `<label class="alpro-check" title="Marcar despachado" onclick="event.stopPropagation()">
+                   <input type="checkbox" ${item.despachado ? 'checked' : ''} onclick="event.stopPropagation(); toggle('${item.orden}')">
+                   <span class="checkmark" aria-hidden="true"></span>
+                 </label>`
               : '';
             const printHtml = esAnulada ? '' : `<button type="button" class="btn-reimprimir-hoja" data-orden="${String(item.orden).replace(/"/g, '')}"
                 title="Reimprimir hoja de pedido" aria-label="Reimprimir hoja de pedido"
@@ -8877,22 +9203,42 @@ onmouseover="this.style.opacity=0.6" onmouseout="this.style.opacity=0.28"
                 </div>
             `;
         } else {
-            celdaOrdenHtml = item.orden;
+            var ordTxt = String(item.orden || '');
+            var esSN = (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(ordTxt) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(ordTxt)) || item.sinNumero === true;
+            celdaOrdenHtml = esSN
+              ? (ordTxt + ' <span class="alpro-badge-sn" title="Sin número de orden de compra">Sin N°</span>')
+              : ordTxt;
         }
 
-        const detalleMovimiento = esAnulada 
-            ? `📅 <b>${item.movimiento || 'Sin motivo registrado'}</b>` 
-            : `🕒 ${item.hora} <b>${item.movimiento ? ' - ' + item.movimiento : ''}${textoExtra}</b>`;
+        // Iconos SVG que heredan el color de la fila (currentColor)
+        const icoReloj = `<span class="alpro-ico-mov" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v5.15l3.6 2.15-.95 1.6L11 13.2V7z"/></svg></span>`;
+        const icoCal = `<span class="alpro-ico-mov" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2h2v2h4V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm11 8H5v10h14V10z"/></svg></span>`;
+        // Texto de movimiento: normalizar LISTO viejo → "Despachada el DD/MM/YYYY"
+        let movShow = String(item.movimiento || '').trim();
+        if (item.despachado) {
+          const fd = item.fechaDespacho || (movShow.match(/(?:LISTO[^·]*·\s*|Despachada el\s*)(\d{2}\/\d{2}\/\d{4})/i) || [])[1] || '';
+          if (fd) movShow = 'Despachada el ' + fd;
+          else if (/LISTO/i.test(movShow)) movShow = movShow.replace(/LISTO\s*✅?\s*·?\s*/i, 'Despachada el ').trim();
+        }
+        // Anulada: si el movimiento quedó viejo ("Creado por…"), no confundir
+        if (esAnulada) {
+          if (!movShow || /^Creado por/i.test(movShow) || /^Ingreso\/Edición/i.test(movShow)) {
+            movShow = 'Anulada (sin motivo guardado en esta copia)';
+          }
+        }
+        const detalleMovimiento = esAnulada
+            ? `${icoCal}<b>${movShow}</b>`
+            : `${icoReloj}${item.hora}<b>${movShow ? ' - ' + movShow : ''}${textoExtra}</b>`;
 
         tr.innerHTML = `
             <td style="font-weight:bold;" class="${esAntigua ? 'alerta-atraso' : ''}" title="${esAxel ? 'Doble toque para finalizar' : ''}">
                 ${celdaOrdenHtml}
             </td>
             <td style="font-weight:normal;">${item.fecha.split('-').reverse().join('/')}</td>
-            <td style="font-weight:600; cursor:${esAnulada ? 'not-allowed' : 'help'};" 
+            <td style="font-weight:600; cursor:${esAnulada ? 'not-allowed' : 'help'}; text-transform:uppercase;" 
                 title="${esAnulada ? 'Orden anulada — no editable' : ('Producto: ' + (item.detallesPedido ? obtenerVistaPreviaDescripcion(item.detallesPedido) : (item.producto || 'Sin descripción')))}" 
                 ${esAnulada ? '' : `ondblclick="editarInstitucion('${item.orden}', this)"`}>
-                ${item.inst}
+                ${String(item.inst || '').toUpperCase()}
             </td>
             <td>
                 <select ${selectBloqueado} onchange="cambiarResp('${item.orden}', this.value)" class="${getStyleClass(item.responsable)}" style="cursor:${esAnulada ? 'not-allowed' : 'pointer'}; border-radius:4px; padding:4px; font-weight:bold; border:1px solid rgba(0,0,0,0.1);">
@@ -9046,7 +9392,9 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
 
     // --- EL FRENO DE MANO AQUÍ ---    
     const num = document.getElementById('orden').value;
-    const ordenPrevia = datosLocales.find(d => d.orden.toString() === num.toString());
+    // Solo cuenta como "ya existe" si hay una copia ACTIVA (no anulada)
+    const ordenPrevia = (Array.isArray(datosLocales) ? datosLocales : []).find(d => d && d.orden.toString() === num.toString() && d.responsable !== 'ANULADA')
+      || (Array.isArray(datosLocales) ? datosLocales : []).find(d => d && d.orden.toString() === num.toString());
     const yaExiste = !!ordenPrevia;
 
     if (yaExiste) {
@@ -9110,7 +9458,10 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
     const fechaARegistrar = yaExiste ? ordenPrevia.fecha : fechaActual;
     const horaARegistrar = yaExiste ? ordenPrevia.hora : horaActual;
 
-    datosLocales = datosLocales.filter(d => d.orden.toString() !== num.toString());
+    // Una sola copia por número: quitar todas las del mismo orden y luego insertar la nueva
+    datosLocales = (Array.isArray(datosLocales) ? datosLocales : []).filter(function(d) {
+      return d && d.orden.toString() !== num.toString();
+    });
 
     // Al actualizar: conservar si ya estaba despachada (no forzar false)
     var despachadoGuardar = false;
@@ -9119,19 +9470,34 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
     }
 
     // 💡 SOLUCIÓN RECTIFICADA: Usamos 'detallesPedido' para que calce exactamente con tu función de impresión
+    const persUpper = String(document.getElementById('persona').value || '').trim().toUpperCase();
+    const instUpper = String(document.getElementById('institucion').value || '').trim().toUpperCase();
+    // Nombre en mayúsculas: evita que el dashboard cuente "Danna" y "DANNA" por separado
+    try {
+      var _pEl = document.getElementById('persona');
+      if (_pEl) _pEl.value = persUpper;
+      var _iEl = document.getElementById('institucion');
+      if (_iEl) _iEl.value = instUpper;
+    } catch (eUp) {}
+    const movTxt = yaExiste
+      ? ("Ingreso/Edición: " + persUpper)
+      : ("Creado por " + persUpper);
     const payload = {
         orden: num, 
         fecha: fechaARegistrar, 
-        inst: document.getElementById('institucion').value, 
-        pers: document.getElementById('persona').value,
+        inst: instUpper, 
+        pers: persUpper,
         responsable: document.getElementById('responsableSelect').value, 
         despachado: despachadoGuardar,
         // Protege el cambio local frente al auto-sync (evita que Sheets “devuelva” la versión vieja)
         miCambioReciente: Date.now(),
+        uid: (yaExiste && ordenPrevia && ordenPrevia.uid) ? ordenPrevia.uid : ('u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+        sinNumero: (typeof alproEsCodigoSN === 'function' && alproEsCodigoSN(num)) || (window.__alproOrdenConNumero === false),
+
         hora: horaARegistrar, 
         ultimaHora: horaARegistrar, 
-        movimiento: "Ingreso/Edición: " + document.getElementById('persona').value, 
-        ultimoMov: "Ingreso/Edición: " + document.getElementById('persona').value,
+        movimiento: movTxt, 
+        ultimoMov: movTxt,
         
         producto: modoPedidoActivo ? "📄 HOJA DE PEDIDO GENERADA" : productoTemporal,
         tipoCompra: modoPedidoActivo ? document.querySelector('input[name="tipoContratacion"]:checked').value : "Normal",
@@ -9219,6 +9585,7 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
 
         // 🧹 3. LIMPIEZA INMEDIATA
         document.getElementById('formOrdenes').reset(); 
+        try { if (typeof alproSetModoOrden === 'function') alproSetModoOrden(true); } catch (eSN) {}
         setFechaHoy();
         productoTemporal = ""; 
         const inputProd = document.getElementById('inputProducto');
@@ -9332,13 +9699,20 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
 function toggle(orden) {
     const item = datosLocales.find(d => d.orden.toString() === orden.toString());
     if (!item) return;
-    item.despachado = !item.despachado;
-    if (item.despachado) {
+    const marcando = !item.despachado;
+    item.despachado = marcando;
+    if (marcando) {
         item.ultimaHora = item.hora; 
-        item.movimiento = "LISTO ✅";
-        item.hora = new Date().toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
+        var _n = new Date();
+        var _dd = String(_n.getDate()).padStart(2, '0');
+        var _mm = String(_n.getMonth() + 1).padStart(2, '0');
+        var _yyyy = _n.getFullYear();
+        item.fechaDespacho = _dd + '/' + _mm + '/' + _yyyy;
+        item.movimiento = "Despachada el " + item.fechaDespacho;
+        item.hora = _n.toLocaleTimeString('es-GT', {hour: '2-digit', minute:'2-digit', hour12: false});
     } else {
-        item.movimiento = item.ultimoMov || ("Ingresada por " + item.pers);
+        item.fechaDespacho = "";
+        item.movimiento = item.ultimoMov || ("Creado por " + String(item.pers || '').toUpperCase());
         item.hora = item.ultimaHora || item.hora;
     }
     item.miCambioReciente = Date.now();
@@ -9357,7 +9731,22 @@ function cambiarResp(orden, nuevo) {
     item.hora = horaActual;
     item.ultimaHora = horaActual; 
     item.miCambioReciente = Date.now();
-    save();
+    // Guardar sin re-render completo → el color de fila hace transición suave (Dan → Danna, etc.)
+    try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eS) {}
+    try {
+      var tr = document.getElementById('fila-orden-' + orden);
+      if (tr && !item.despachado && item.responsable !== 'ANULADA') {
+        var esAx = (nuevo === 'Axel' || nuevo === 'Richard');
+        var fechaOrden = new Date(item.fecha + 'T00:00:00');
+        var hoyM = new Date(); hoyM.setHours(0,0,0,0);
+        var dias = (typeof calcularDiasHabiles === 'function') ? calcularDiasHabiles(fechaOrden, hoyM) : 0;
+        var hoyStr = (function(){ try { var n=new Date(),o=n.getTimezoneOffset()*60000; return new Date(n.getTime()-o).toISOString().split('T')[0]; } catch(e){ return ''; } })();
+        if (esAx && item.fecha !== hoyStr) tr.className = 'alerta-duda';
+        else if (!esAx && dias >= 2) tr.className = 'alerta-total';
+        else if (typeof getStyleClass === 'function') tr.className = getStyleClass(nuevo);
+      }
+    } catch (eT) {}
+    if (typeof actualizarContadores === 'function') actualizarContadores();
     alproEnviarOrdenNube(item);
 }
 
@@ -9393,22 +9782,65 @@ async function traerDatosDesdeNube(opciones) {
     }
 
     let datosMezclados = d.map(ordenGoogle => {
-        const local = (datosLocales || []).find(l => String(l.orden) === String(ordenGoogle.orden));
-        if (local && (Date.now() - (local.miCambioReciente || 0) < 120000)) return local;
+        const local = (datosLocales || []).find(function(l) {
+          return l && String(l.orden) === String(ordenGoogle.orden);
+        });
+        // 5 min de protección: no dejar que la nube revierta un cambio local reciente
+        if (local && (Date.now() - (local.miCambioReciente || 0) < 300000)) return local;
         return ordenGoogle;
     });
 
     if (!forzar) {
         (datosLocales || []).forEach(local => {
-            const existe = datosMezclados.some(g => String(g.orden) === String(local.orden));
-            if (!existe && local.miCambioReciente && (Date.now() - local.miCambioReciente < 300000)) {
+            const existe = datosMezclados.some(function(g) {
+              return String(g.orden) === String(local.orden);
+            });
+            if (!existe && local.miCambioReciente && (Date.now() - local.miCambioReciente < 600000)) {
                 datosMezclados.unshift(local);
             }
         });
     }
 
+    // 🔒 Una sola fila por número de orden (Sheets a veces trae duplicadas)
+    datosMezclados = alproDedupePorOrden(datosMezclados);
+
     return { ok: true, datos: datosMezclados, conservado: false, mensaje: "OK " + datosMezclados.length };
 }
+
+/** Deja UNA fila por número de orden. Prioriza: cambio local reciente → no anulada → despachada → más reciente. */
+function alproDedupePorOrden(arr) {
+  if (!Array.isArray(arr) || arr.length < 2) return arr || [];
+  var map = {};
+  arr.forEach(function(item) {
+    if (!item || item.orden == null || item.orden === '') return;
+    var k = String(item.orden);
+    var prev = map[k];
+    if (!prev) { map[k] = item; return; }
+    var score = function(x) {
+      var s = 0;
+      if (x.miCambioReciente && (Date.now() - x.miCambioReciente < 300000)) s += 10000;
+      if (String(x.responsable || '') !== 'ANULADA') s += 100;
+      if (x.despachado) s += 40;
+      if (String(x.detallesPedido || '').length > 10) s += 15;
+      if (String(x.producto || '').length > 5) s += 5;
+      var h = String(x.hora || '').replace(':', '');
+      s += parseInt(h, 10) || 0;
+      return s;
+    };
+    if (score(item) >= score(prev)) map[k] = item;
+  });
+  return Object.keys(map).map(function(k) { return map[k]; });
+}
+// Limpia duplicadas ya guardadas en este navegador al cargar
+try {
+  if (typeof datosLocales !== 'undefined' && Array.isArray(datosLocales) && datosLocales.length) {
+    var _ded = alproDedupePorOrden(datosLocales);
+    if (_ded.length !== datosLocales.length) {
+      datosLocales = _ded;
+      try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eD) {}
+    }
+  }
+} catch (eBootDed) {}
 
 async function sincronizar() {
     if (filtroHistoricoActivo) {
@@ -9504,8 +9936,10 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
         }
 
         const datosMezclados = d.map(ordenGoogle => {
-            const local = datosLocales.find(l => String(l.orden) === String(ordenGoogle.orden));
-            if (local && (Date.now() - (local.miCambioReciente || 0) < 120000)) {
+            const local = datosLocales.find(function(l) {
+              return l && String(l.orden) === String(ordenGoogle.orden);
+            });
+            if (local && (Date.now() - (local.miCambioReciente || 0) < 300000)) {
                 return local; 
             }
             return ordenGoogle;
@@ -9513,11 +9947,18 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
 
         // Conservar órdenes locales muy recientes que aún no aparecen en la nube
         datosLocales.forEach(local => {
-            const existe = datosMezclados.some(g => String(g.orden) === String(local.orden));
-            if (!existe && local.miCambioReciente && (Date.now() - local.miCambioReciente < 300000)) {
+            const existe = datosMezclados.some(function(g) {
+              return String(g.orden) === String(local.orden);
+            });
+            if (!existe && local.miCambioReciente && (Date.now() - local.miCambioReciente < 600000)) {
                 datosMezclados.unshift(local);
             }
         });
+
+        // 🔒 Una sola fila por número (evita 101 x4 en la tabla)
+        var datosLimpios = (typeof alproDedupePorOrden === 'function')
+          ? alproDedupePorOrden(datosMezclados)
+          : datosMezclados;
 
         // Huella liviana (sin detallesPedido): evita serializar todo el historial cada ciclo
         function alproHuellaOrdenes(arr) {
@@ -9539,8 +9980,8 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
             return p.join('\x1f');
         }
 
-        if (alproHuellaOrdenes(datosMezclados) !== alproHuellaOrdenes(datosLocales)) {
-            datosLocales = datosMezclados; 
+        if (alproHuellaOrdenes(datosLimpios) !== alproHuellaOrdenes(datosLocales)) {
+            datosLocales = datosLimpios; 
             alproLSSetJSON('alpromeh_vFinal_v10', datosLocales);
             renderTable();
             if (typeof actualizarContadores === 'function') actualizarContadores();
@@ -9645,9 +10086,9 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
   { icon: "📅", text: "El filtro de fechas solo mira historial; no borra nada." },
   { icon: "🔄", text: "Si la tabla se ve rara, un solo clic en Sincronizar basta." },
   { icon: "🌙", text: "Doble clic en mí: cambio entre modo claro y oscuro." },
-  { icon: "🎨", text: "Clic derecho en mí: hay skins y personalización." },
+  { icon: "🎨", text: "Clic derecho en mí: tus mascotas adoptadas y personalización." },
   { icon: "🛍️", text: "En la tienda hay snacks… y caritas nuevas para mí." },
-  { icon: "🎁", text: "50 alprocoins por una skin. Tu estilo, tu decisión." },
+  { icon: "🎁", text: "Adoptar una mascota cuesta Alprocoins. ¡Dale un nombre!" },
   { icon: "🍱", text: "¿Tupper o gomitas? La tienda te espera." },
   { icon: "🪄", text: "Paso 1, 2 y 3 en hoja de pedido. Fácil si vas con calma." },
   { icon: "🤫", text: "Tip secreto: el buscador también cacha texto del producto." },
@@ -10062,9 +10503,30 @@ gato: [
 
   function poolTipsActual() {
     const skin = skinActivaId();
-    const extra = tipsPorSkin[skin] || tipsPorSkin.hamster || [];
+    const extra = (tipsPorSkin[skin] || tipsPorSkin.hamster || []).slice();
+    // Tips con el nombre adoptado (1ª y 3ª persona) — no aplica a Alprohamster base
+    try {
+      if (skin && skin !== 'hamster' && typeof window.alproNombreMascota === 'function') {
+        var nom = window.alproNombreMascota(skin);
+        if (nom && nom !== 'Alprohamster') {
+          var named = [
+            { icon: '🐾', text: nom + ' dice: una orden a la vez y sin drama.' },
+            { icon: '✨', text: 'Según ' + nom + ', hoy se ve buen ritmo en la tabla.' },
+            { icon: '🫶', text: nom + ' está pendiente de que no se te pase ninguna.' },
+            { icon: '🎯', text: 'Consejo de ' + nom + ': revisa institución antes de guardar.' },
+            { icon: '💬', text: 'Yo soy ' + nom + ' y vengo a recordarte: respira y sigue.' },
+            { icon: '🌟', text: nom + ' se enorgullece cuando marcas una despachada.' },
+            { icon: '📦', text: 'Con ' + nom + ' de mascota, el escritorio se siente menos solo.' },
+            { icon: '🙌', text: nom + ' y tú: el combo anti-atraso de hoy.' },
+            { icon: '🦊', text: '¡Atención! ' + nom + ' recomienda no dejar campos vacíos.' },
+            { icon: '💛', text: 'Si ' + nom + ' pudiera chocar los cinco, ya lo habría hecho.' }
+          ];
+          extra.push.apply(extra, named);
+        }
+      }
+    } catch (eN) {}
     // ~1 de cada 3 veces prioriza frase de skin si hay
-    if (extra.length && Math.random() < 0.38) {
+    if (extra.length && Math.random() < 0.42) {
       return extra.concat(tips);
     }
     return tips.concat(extra);
@@ -11201,13 +11663,14 @@ function lanzarConfetti() {
   window.onHamsterClick = handleSingleClick;
 
   window.petSkinUnlock = function(skinId) {
-    notify("¡Nueva skin desbloqueada! Clic derecho en mí para cambiar.", "🎨", 5500, "ok", { mood: "happy", confetti: true });
+    if (skinId && typeof window.alproIniciarAdopcion === 'function') {
+      window.alproIniciarAdopcion(skinId, { recienComprada: true });
+      return;
+    }
+    notify("¡Nueva mascota adoptada! Dale un nombre y haz clic derecho para cambiar.", "🐾", 5500, "ok", { mood: "happy", confetti: true });
     if (skinId && typeof window.aplicarSkinHamster === 'function') {
       setTimeout(function() {
         if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster(skinId);
-        if (skinId === 'dumpling' && typeof window.abrirModalColorDumpling === 'function') {
-          setTimeout(function() { window.abrirModalColorDumpling(); }, 500);
-        }
       }, 400);
     }
   };
@@ -11291,7 +11754,7 @@ setTimeout(function() {
    ========================================================= */
 (function initHamsterSkins() {
   var SKIN_META = {
-    hamster: { nombre: 'Hamster Pro', emoji: '🐹' },
+    hamster: { nombre: 'Alprohamster', emoji: '🐹' },
     gato: { nombre: 'Michi', emoji: '🐱' },
     ajolote: { nombre: 'Suave', emoji: '🦎' },
     buho: { nombre: 'Hoo', emoji: '🦉' },
@@ -11823,16 +12286,31 @@ SKIN_SVG.slime =
     var av = document.getElementById('hamsterAvatar');
     if (!av) return;
     var key = skinId || 'hamster';
+    var silent = !!window.__alproSilentSkinSwap;
     if (key === 'dumpling') {
       av.innerHTML = buildDumplingSVG(getDumplingColorKey());
     } else if (key === 'hamster') {
       if (SKIN_SVG.hamster) av.innerHTML = SKIN_SVG.hamster;
+      else {
+        // hamster base: restaurar SVG original si está cacheado
+        try { if (window.__alproHamsterSVGOriginal) av.innerHTML = window.__alproHamsterSVGOriginal; } catch (e0) {}
+      }
     } else if (SKIN_SVG[key]) {
       av.innerHTML = SKIN_SVG[key];
     } else {
       return;
     }
     try { ajustarGorritoSkin(key); } catch (eHat) {}
+    localStorage.setItem('alpro_skin_activa', key);
+    try {
+      var avSkin = document.getElementById('hamsterAvatar');
+      if (avSkin) aplicarRespiracionSkin(avSkin);
+    } catch (eTr) {}
+    if (silent) {
+      // Solo cambia el SVG; la animación de entrada la maneja alproCambiarMascota
+      try { av.style.opacity = '0'; } catch (eOp) {}
+      return;
+    }
     try {
       var av2 = document.getElementById('hamsterAvatar');
       if (av2) av2.classList.add('hamster-breathe');
@@ -11851,15 +12329,11 @@ SKIN_SVG.slime =
         try { inyectarSuenoMascota(); } catch (eZ) {}
       }
     } catch (eLife) {}
-    localStorage.setItem('alpro_skin_activa', key);
-    try {
-      var avSkin = document.getElementById('hamsterAvatar');
-      if (avSkin) aplicarRespiracionSkin(avSkin);
-    } catch (eTr) {}
     var meta = SKIN_META[key] || { nombre: key, emoji: '✨' };
     if (typeof window.playAlproFx === 'function') window.playAlproFx('skin');
-    if (typeof window.petNotify === 'function') {
-      window.petNotify('Skin equipada: ' + meta.nombre, meta.emoji, 3500, 'ok', { mood: 'happy' });
+    if (typeof window.petNotify === 'function' && !window.__alproSkipSkinNotify) {
+      var nomShow = (typeof window.alproNombreMascota === 'function') ? window.alproNombreMascota(key) : meta.nombre;
+      window.petNotify('¡Hola! Soy ' + nomShow, meta.emoji, 3500, 'ok', { mood: 'happy' });
     }
   };
 
@@ -11881,17 +12355,18 @@ SKIN_SVG.slime =
     var compradas = skinIdsComprados();
     var activa = localStorage.getItem('alpro_skin_activa') || 'hamster';
     var html = '<div class="hamster-skin-menu-title">Tu mascota</div>';
-    html += '<button type="button" class="hamster-skin-item' + (activa === 'hamster' ? ' active' : '') + '" data-skin="hamster"><span class="sk-emoji">🐹</span> ' + (SKIN_META.hamster ? SKIN_META.hamster.nombre : 'Hamster Pro') + '</button>';
+    html += '<button type="button" class="hamster-skin-item' + (activa === 'hamster' ? ' active' : '') + '" data-skin="hamster"><span class="sk-emoji">🐹</span> Alprohamster</button>';
     var alguna = false;
     Object.keys(SKIN_META).forEach(function(k) {
       if (k === 'hamster') return;
       if (!compradas[k]) return;
       alguna = true;
       var m = SKIN_META[k];
-      html += '<button type="button" class="hamster-skin-item' + (activa === k ? ' active' : '') + '" data-skin="' + k + '"><span class="sk-emoji">' + m.emoji + '</span> ' + m.nombre + '</button>';
+      var nom = (typeof window.alproNombreMascota === 'function') ? window.alproNombreMascota(k) : m.nombre;
+      html += '<button type="button" class="hamster-skin-item' + (activa === k ? ' active' : '') + '" data-skin="' + k + '"><span class="sk-emoji">' + m.emoji + '</span> ' + nom + '</button>';
     });
     if (!alguna) {
-      html += '<div class="hamster-skin-empty">Aún no tienes skins. Cómpralas en la tienda por 🪙 50 c/u.</div>';
+      html += '<div class="hamster-skin-empty">Aún no adoptaste a nadie. En la tienda puedes adoptar por 🪙.</div>';
     }
     if (compradas['dumpling']) {
       html += '<button type="button" class="hamster-skin-item" data-skin="dumpling-color"><span class="sk-emoji">🎨</span> Color del dumpling</button>';
@@ -11914,7 +12389,8 @@ SKIN_SVG.slime =
           if (typeof window.abrirModalColorDumpling === 'function') window.abrirModalColorDumpling();
           return;
         }
-        window.aplicarSkinHamster(sk);
+        if (typeof window.alproCambiarMascota === 'function') window.alproCambiarMascota(sk);
+        else window.aplicarSkinHamster(sk);
       });
     });
   };
@@ -11928,7 +12404,295 @@ SKIN_SVG.slime =
   });
 })();
 
+/* =========================================================
+   🐾 ADOPCIÓN DE MASCOTAS (nombre + salida/entrada)
+   ========================================================= */
+(function initAlproAdopcion() {
+  var LS_NOMBRES = 'alpro_pet_nombres';
+  var PAW_SVG = '<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">' +
+    '<defs><radialGradient id="alproPawG" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fcd34d"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#c2410c"/></radialGradient>' +
+    '<filter id="alproPawS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#92400e" flood-opacity="0.25"/></filter></defs>' +
+    '<g filter="url(#alproPawS)" fill="url(#alproPawG)">' +
+    '<ellipse cx="22" cy="22" rx="9" ry="11" transform="rotate(-18 22 22)"/>' +
+    '<ellipse cx="40" cy="14" rx="9.5" ry="11.5"/>' +
+    '<ellipse cx="58" cy="22" rx="9" ry="11" transform="rotate(18 58 22)"/>' +
+    '<ellipse cx="14" cy="40" rx="8" ry="10" transform="rotate(-28 14 40)"/>' +
+    '<ellipse cx="66" cy="40" rx="8" ry="10" transform="rotate(28 66 40)"/>' +
+    '<path d="M24 48c0-8 7-14 16-14s16 6 16 14c0 10-7 18-16 18s-16-8-16-18z"/>' +
+    '</g>' +
+    '<ellipse cx="40" cy="52" rx="7" ry="5" fill="#fde68a" opacity=".45"/>' +
+    '</svg>';
 
+  function getNombres() {
+    try { return JSON.parse(localStorage.getItem(LS_NOMBRES) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function setNombre(skinId, nombre) {
+    var o = getNombres();
+    o[skinId] = String(nombre || '').trim().slice(0, 18);
+    try { localStorage.setItem(LS_NOMBRES, JSON.stringify(o)); } catch (e) {}
+  }
+  function metaDe(skinId) {
+    var map = {
+      hamster: { nombre: 'Alprohamster', emoji: '🐹' },
+      gato: { nombre: 'Michi', emoji: '🐱' }, ajolote: { nombre: 'Suave', emoji: '🦎' },
+      buho: { nombre: 'Hoo', emoji: '🦉' }, panda: { nombre: 'Bambú', emoji: '🐼' },
+      conejo: { nombre: 'Bombón', emoji: '🐰' }, robot: { nombre: 'Beep', emoji: '🤖' },
+      mapache: { nombre: 'Bandit', emoji: '🦝' }, pollito: { nombre: 'Pío', emoji: '🐤' },
+      pinguino: { nombre: 'Nieve', emoji: '🐧' }, lobo: { nombre: 'Lunita', emoji: '🐺' },
+      koala: { nombre: 'Euca', emoji: '🐨' }, shiba: { nombre: 'Mochi', emoji: '🐶' },
+      fantasma: { nombre: 'Boo', emoji: '👻' }, pulpo: { nombre: 'Ochy', emoji: '🐙' },
+      slime: { nombre: 'Gomita', emoji: '🟢' }, dumpling: { nombre: 'Rellenito', emoji: '🥟' },
+      mantequilla: { nombre: 'Mante', emoji: '🧈' }, quetzal: { nombre: 'Quetzi', emoji: '🪶' }
+    };
+    return map[skinId] || { nombre: skinId, emoji: '🐾' };
+  }
+  window.alproNombreMascota = function(skinId) {
+    var id = skinId || (localStorage.getItem('alpro_skin_activa') || 'hamster');
+    if (id === 'hamster') return 'Alprohamster';
+    var n = getNombres()[id];
+    if (n) return n;
+    return metaDe(id).nombre;
+  };
+  function nombreUsuario() {
+    try {
+      if (typeof window.alproNombreUsuario === 'function') {
+        var u = window.alproNombreUsuario();
+        if (u) return u;
+      }
+    } catch (e) {}
+    return '';
+  }
+  var FRASES_YO = [
+    '¡Soy {n}! Listo para cuidar las órdenes contigo.',
+    'Me llamo {n}… y sí, ya aprendí dónde está el botón de guardar.',
+    '¡Aquí estoy! {n} entrando al turno.',
+    'Hoy {n} llegó con energía de sobra.',
+    'No soy un emoji: soy {n}, tu mascota adoptada.',
+    '¡Presente! {n} reportándose para el día.',
+    'A {n} le encanta cuando terminas una orden a tiempo.',
+    '{n} promete no comerse los Alprocoins… tal vez.',
+    'Si me buscan, digan: ¡{n} está en servicio!',
+    'Me acomodé en la esquina. Soy {n} y ya soy de la casa.',
+    '¡Hola de nuevo! {n} volvió y trae tips frescos.',
+    'Soy {n}: pequeño, leal y muy pendientito de la tabla.'
+  ];
+  var FRASES_TERCERA = [
+    '¡Miren quién llegó! Es {n}, listo para el turno.',
+    '{n} acaba de entrar y ya está mirando la tabla.',
+    'Atención: {n} se unió al equipo de hoy.',
+    '{n} dice que hoy se despachan muchas — y lo dice en serio.',
+    'El puesto de mascota oficial lo ocupa {n}.',
+    '{n} revisó el checklist… todo en orden (casi).',
+    'Cuando hace falta ánimo, aparece {n}.',
+    '{n} trajo buena vibra y cero drama.',
+    '¿Quién cuida el globito? {n}, por supuesto.',
+    '{n} se acomodó y ya está listo para acompañarte.',
+    'Se abre la cortina… y sale {n}.',
+    '{n} no vino a mirar: vino a echar la mano.'
+  ];
+  var FRASES_JUNTOS = [
+    '{yo} y {n}: el dúo que no deja órdenes atrasadas.',
+    'Gracias por adoptarme, {yo}. Yo soy {n} y ya soy de tu equipo.',
+    '{yo}, con {n} a tu lado el día se siente más liviano.',
+    'Equipo {yo} + {n} activado. ¿Registramos la siguiente?',
+    'Oye {yo}, {n} dice que hoy van a despachar muchas.',
+    '{n} eligió quedarse contigo, {yo}. Buena decisión de ambos.',
+    'Cuando {yo} trabaja, {n} aplaude (en silencio de oficina).',
+    '{yo} y {n} contra el atraso: 2–0 al final del día.',
+    'Si alguien pregunta por el mejor equipo: {yo} y {n}.',
+    '{n} guardó un asiento para {yo}. ¡Empecemos!',
+    '{yo}, {n} ya está aquí. ¿Arrancamos la siguiente orden?',
+    'Turno de {yo} con apoyo total de {n}.'
+  ];
+  function pickFrase(skinId) {
+    var n = window.alproNombreMascota(skinId);
+    var yo = nombreUsuario() || 'tú';
+    var r = Math.random();
+    var pool;
+    if (nombreUsuario() && r < 0.28) pool = FRASES_JUNTOS;
+    else if (r < 0.55) pool = FRASES_TERCERA;
+    else pool = FRASES_YO;
+    var f = pool[Math.floor(Math.random() * pool.length)];
+    return f.replace(/\{n\}/g, n).replace(/\{yo\}/g, yo);
+  }
+  function ensureModal() {
+    if (document.getElementById('alproAdoptModal')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'alproAdoptModal';
+    wrap.className = 'alpro-adopt-overlay';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML =
+      '<div class="alpro-adopt-card" role="dialog" aria-labelledby="alproAdoptTitle">' +
+        '<div class="alpro-adopt-paw">' + PAW_SVG + '</div>' +
+        '<h3 id="alproAdoptTitle">¡Bienvenida a casa!</h3>' +
+        '<p class="alpro-adopt-sub">Tu nuevo compañero ya es de la familia.<br>¿Cómo se va a llamar?</p>' +
+        '<div class="alpro-adopt-emoji" id="alproAdoptEmoji">🐾</div>' +
+        '<input type="text" id="alproAdoptInput" maxlength="18" placeholder="Ej. Canela, Pixel, Nube…" autocomplete="off" />' +
+        '<p class="alpro-adopt-hint">El nombre queda para siempre — elígelo con cariño.</p>' +
+        '<button type="button" class="alpro-adopt-btn" id="alproAdoptBtn">¡Listo, es oficial!</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function(e) {
+      if (e.target === wrap) { /* no cerrar al fondo: debe nombrar */ }
+    });
+    document.getElementById('alproAdoptBtn').addEventListener('click', confirmarNombre);
+    document.getElementById('alproAdoptInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') confirmarNombre();
+    });
+  }
+  var _pendingSkin = null;
+  var _pendingOpts = null;
+  function abrirModalNombre(skinId, opts) {
+    if (!skinId || skinId === 'hamster') return;
+    ensureModal();
+    _pendingSkin = skinId;
+    _pendingOpts = opts || {};
+    var meta = metaDe(skinId);
+    var modal = document.getElementById('alproAdoptModal');
+    var input = document.getElementById('alproAdoptInput');
+    var em = document.getElementById('alproAdoptEmoji');
+    var title = document.getElementById('alproAdoptTitle');
+    if (em) em.textContent = meta.emoji;
+    if (title) title.textContent = _pendingOpts.recienComprada ? '¡Bienvenida a casa!' : '¡Es hora de presentarse!';
+    if (input) {
+      // Nombre vacío por defecto: el usuario elige (no reusar nombre de catálogo)
+      input.value = getNombres()[skinId] || '';
+      input.placeholder = 'Escribe su nombre…';
+    }
+    modal.classList.add('visible');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(function() { try { input.focus(); input.select(); } catch (e) {} }, 80);
+  }
+  function confirmarNombre() {
+    var input = document.getElementById('alproAdoptInput');
+    var nom = input ? String(input.value || '').trim() : '';
+    if (!nom || nom.length < 2) {
+      if (input) { input.classList.add('alpro-adopt-shake'); setTimeout(function(){ input.classList.remove('alpro-adopt-shake'); }, 400); }
+      return;
+    }
+    var skinId = _pendingSkin;
+    if (!skinId) return;
+    setNombre(skinId, nom);
+    var modal = document.getElementById('alproAdoptModal');
+    if (modal) { modal.classList.remove('visible'); modal.setAttribute('aria-hidden', 'true'); }
+    hacerCambioConSalida(skinId, { agradecer: true, recienComprada: !!( _pendingOpts && _pendingOpts.recienComprada) });
+    _pendingSkin = null;
+    _pendingOpts = null;
+  }
+  function walkOutOnly(cb) {
+    var av = document.getElementById('hamsterAvatar');
+    if (!av) { if (cb) cb(); return; }
+    try {
+      av.classList.remove('hamster-walk-in', 'hamster-walk-in-fast', 'hamster-breathe', 'hamster-breathe-squish',
+        'hamster-hop', 'hamster-hop-high', 'hamster-wiggle', 'hamster-look-left', 'hamster-look-right');
+      void av.offsetWidth;
+      av.classList.add('hamster-walk-out');
+      var done = false;
+      function fin() {
+        if (done) return;
+        done = true;
+        try { av.removeEventListener('animationend', fin); } catch (e) {}
+        av.style.opacity = '0';
+        if (cb) cb();
+      }
+      av.addEventListener('animationend', fin);
+      setTimeout(fin, 1700);
+    } catch (e) { if (cb) cb(); }
+  }
+  function walkInThen(cb) {
+    var av = document.getElementById('hamsterAvatar');
+    if (!av) { if (cb) cb(); return; }
+    try {
+      av.style.opacity = '1';
+      av.classList.remove('hamster-walk-out');
+      void av.offsetWidth;
+      av.classList.add('hamster-walk-in');
+      var done = false;
+      function fin() {
+        if (done) return;
+        done = true;
+        try { av.removeEventListener('animationend', fin); } catch (e) {}
+        av.classList.remove('hamster-walk-in');
+        try { av.classList.add('hamster-breathe'); } catch (e2) {}
+        if (cb) cb();
+      }
+      av.addEventListener('animationend', fin);
+      setTimeout(fin, 1600);
+    } catch (e) { if (cb) cb(); }
+  }
+  function hacerCambioConSalida(skinId, opts) {
+    opts = opts || {};
+    window.__alproSkipSkinNotify = true;
+    walkOutOnly(function() {
+      // Swap invisible: sin brillo, hop ni pop
+      window.__alproSilentSkinSwap = true;
+      try {
+        if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster(skinId);
+      } finally {
+        window.__alproSilentSkinSwap = false;
+        window.__alproSkipSkinNotify = false;
+      }
+      var av = document.getElementById('hamsterAvatar');
+      if (av) {
+        av.style.opacity = '0';
+        try {
+          av.classList.remove('pop-anim', 'hamster-hop', 'hamster-hop-high', 'hamster-walk-out', 'hamster-walk-in');
+        } catch (eC) {}
+      }
+      setTimeout(function() {
+        walkInThen(function() {
+          var meta = metaDe(skinId);
+          var frase = pickFrase(skinId);
+          // Celebración tipo compra/color: destello + estrellitas (ya con la mascota nueva visible)
+          try {
+            if (typeof playAlproCelebrate === 'function') playAlproCelebrate('skin');
+            else if (typeof window.playAlproFx === 'function') window.playAlproFx('skin');
+          } catch (eFx) {}
+          try {
+            var av2 = document.getElementById('hamsterAvatar');
+            if (av2) {
+              av2.classList.remove('pop-anim');
+              void av2.offsetWidth;
+              av2.classList.add('pop-anim');
+            }
+            if (typeof mascotaPlayAnim === 'function') mascotaPlayAnim('hamster-hop-high', 900);
+          } catch (eHop) {}
+          if (typeof window.petNotify === 'function') {
+            window.petNotify(frase, meta.emoji, 5600, 'ok', { mood: 'happy', confetti: true });
+          }
+          if (skinId === 'dumpling' && opts.recienComprada && typeof window.abrirModalColorDumpling === 'function') {
+            setTimeout(function() { window.abrirModalColorDumpling(); }, 700);
+          }
+        });
+      }, 120);
+    });
+  }
+  window.alproIniciarAdopcion = function(skinId, opts) {
+    if (!skinId || skinId === 'hamster') {
+      if (typeof window.aplicarSkinHamster === 'function') window.aplicarSkinHamster('hamster');
+      return;
+    }
+    var ya = getNombres()[skinId];
+    if (ya && !(opts && opts.forzarNombre)) {
+      hacerCambioConSalida(skinId, opts || {});
+      return;
+    }
+    abrirModalNombre(skinId, opts || {});
+  };
+  window.alproCambiarMascota = function(skinId) {
+    if (!skinId) return;
+    if (skinId === 'hamster') {
+      hacerCambioConSalida('hamster', {});
+      return;
+    }
+    var ya = getNombres()[skinId];
+    if (!ya) {
+      abrirModalNombre(skinId, { recienComprada: false });
+      return;
+    }
+    hacerCambioConSalida(skinId, {});
+  };
+})();
 
 /* =========================================================
    🎛️ PERSONALIZACIÓN UX (tienda · inventario clic derecho)
@@ -12629,7 +13393,7 @@ const valorOriginal = celda.innerText.trim();
         if (nuevoValor !== "" && nuevoValor !== valorOriginal) {
             const item = datosLocales.find(d => d.orden.toString() === numOrden.toString());
             if (item) {
-                item.inst = nuevoValor;
+                item.inst = String(nuevoValor || '').trim().toUpperCase();
                 item.movimiento = "NOMBRE EDITADO";
                 item.ultimoMov = "EDITADO";
                 item.miCambioReciente = Date.now();
@@ -12638,7 +13402,7 @@ const valorOriginal = celda.innerText.trim();
                 showToast("Institución actualizada");
             }
         }
-        celda.innerText = nuevoValor || valorOriginal;
+        celda.innerText = String(nuevoValor || valorOriginal || '').toUpperCase();
     };
 
     // Eventos para finalizar la edición
@@ -13387,6 +14151,7 @@ function reimprimirHojaPedidoOrden(numOrden) {
         }
         ejecutarImpresionPedidoFisico({
             orden: item.orden,
+            sinNumero: !!(item.sinNumero || (typeof alproEsCodigoSN === 'function' && alproEsCodigoSN(item.orden))),
             fecha: item.fecha,
             inst: item.inst || '',
             pers: item.pers || '',
@@ -13651,7 +14416,7 @@ function ejecutarImpresionPedidoFisico(datos) {
             <table class="bloque-final-firmas" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 0.9px solid #000000; background: #ffffff;">
                 <tr style="border-bottom: 0.9px solid #000000;">
                     <td colspan="4" style="border-bottom: 0.9px solid #000000; padding: 7px 8px; font-weight: bold; font-size: 13.5px; width: 65%; color: #000000;">
-                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>
+                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>${(datos.sinNumero || (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(datos.orden) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(datos.orden||'')))) ? ' <span style="font-weight:600;font-size:11px;">· Sin numero de orden</span>' : ''}
                     </td>
                     <td colspan="2" rowspan="3" style="vertical-align: middle; padding: 0 12px; font-weight: bold; width: 35%; border-left: 0.9px solid #000000; border-bottom: 0.9px solid #000000; color: #000000;">
                         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -16500,24 +17265,24 @@ const premios = [
     { id: 291, nombre: "Frase: ★ Holográfica", precio: 70, emoji: "💎", colorBadge: "#fae8ff", colorTexto: "#86198f", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "frase", prefValue: "holo", desc: "Frase holográfica premium" },
     { id: 292, nombre: "Frase: ★ Neón", precio: 70, emoji: "🔮", colorBadge: "#cffafe", colorTexto: "#0e7490", esUnico: true, prefijo: "PF", tipo: "pref", prefKey: "frase", prefValue: "neon", desc: "Frase neón brillante premium" },
     // —— Mascotas (skins) ——
-    { id: 101, nombre: "Skin: Michi", precio: 40, emoji: "🐱", colorBadge: "#ffedd5", colorTexto: "#c2410c", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "gato", desc: "Desbloquea a Michi, tu gato travieso" },
-    { id: 102, nombre: "Skin: Suave", precio: 40, emoji: "🦎", colorBadge: "#fce7f3", colorTexto: "#be185d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "ajolote", desc: "Desbloquea a Suave, el ajolote tierno" },
-    { id: 103, nombre: "Skin: Hoo", precio: 40, emoji: "🦉", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "buho", desc: "Desbloquea a Hoo, el búho mentor" },
-    { id: 104, nombre: "Skin: Bambú", precio: 40, emoji: "🐼", colorBadge: "#f1f5f9", colorTexto: "#334155", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "panda", desc: "Desbloquea a Bambú, el panda amable" },
-    { id: 105, nombre: "Skin: Bombón", precio: 40, emoji: "🐰", colorBadge: "#fdf2f8", colorTexto: "#9d174d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "conejo", desc: "Desbloquea a Bombón, el conejo saltarín" },
-    { id: 106, nombre: "Skin: Beep", precio: 40, emoji: "🤖", colorBadge: "#e0f2fe", colorTexto: "#0369a1", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "robot", desc: "Desbloquea a Beep, el robot de sincronización" },
-    { id: 107, nombre: "Skin: Bandit", precio: 40, emoji: "🦝", colorBadge: "#f5f5f4", colorTexto: "#57534e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mapache", desc: "Desbloquea a Bandit, el mapache detective" },
-    { id: 108, nombre: "Skin: Pío", precio: 40, emoji: "🐤", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pollito", desc: "Desbloquea a Pío, el pollito matutino" },
-    { id: 109, nombre: "Skin: Nieve", precio: 40, emoji: "🐧", colorBadge: "#e2e8f0", colorTexto: "#0f172a", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pinguino", desc: "Desbloquea a Nieve, el pingüino elegante" },
-    { id: 110, nombre: "Skin: Lunita", precio: 40, emoji: "🐺", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "lobo", desc: "Desbloquea a Lunita, el lobito de equipo" },
-    { id: 111, nombre: "Skin: Euca", precio: 40, emoji: "🐨", colorBadge: "#f1f5f9", colorTexto: "#475569", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "koala", desc: "Desbloquea a Euca, el koala modo noche" },
-    { id: 112, nombre: "Skin: Mochi", precio: 40, emoji: "🐶", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "shiba", desc: "Desbloquea a Mochi, el shiba energético" },
-    { id: 113, nombre: "Skin: Boo", precio: 40, emoji: "👻", colorBadge: "#f8fafc", colorTexto: "#64748b", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "fantasma", desc: "Desbloquea a Boo, el fantasma secreto" },
-    { id: 114, nombre: "Skin: Ochy", precio: 40, emoji: "🐙", colorBadge: "#f3e8ff", colorTexto: "#6b21a8", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pulpo", desc: "Desbloquea a Ochy, el pulpo multitarea" },
-    { id: 115, nombre: "Skin: Gomita", precio: 40, emoji: "🟢", colorBadge: "#ccfbf1", colorTexto: "#0f766e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "slime", desc: "Desbloquea a Gomita, el slime raro" },
-    { id: 116, nombre: "Skin: Rellenito", precio: 40, emoji: "🥟", colorBadge: "#dcfce7", colorTexto: "#166534", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "dumpling", desc: "Desbloquea a Rellenito, el dumpling squishy" },
-    { id: 117, nombre: "Skin: Mante", precio: 40, emoji: "🧈", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mantequilla", desc: "Desbloquea a Mante, la mantequilla squishy" },
-    { id: 118, nombre: "Skin: Quetzi", precio: 30, emoji: "🪶", colorBadge: "#d1fae5", colorTexto: "#047857", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "quetzal", desc: "Desbloquea a Quetzi, el quetzal tierno de Guatemala" },
+    { id: 101, nombre: "¡Adóptame!", precio: 40, emoji: "🐱", colorBadge: "#ffedd5", colorTexto: "#c2410c", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "gato", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 102, nombre: "¡Adóptame!", precio: 40, emoji: "🦎", colorBadge: "#fce7f3", colorTexto: "#be185d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "ajolote", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 103, nombre: "¡Adóptame!", precio: 40, emoji: "🦉", colorBadge: "#fef3c7", colorTexto: "#92400e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "buho", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 104, nombre: "¡Adóptame!", precio: 40, emoji: "🐼", colorBadge: "#f1f5f9", colorTexto: "#334155", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "panda", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 105, nombre: "¡Adóptame!", precio: 40, emoji: "🐰", colorBadge: "#fdf2f8", colorTexto: "#9d174d", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "conejo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 106, nombre: "¡Adóptame!", precio: 40, emoji: "🤖", colorBadge: "#e0f2fe", colorTexto: "#0369a1", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "robot", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 107, nombre: "¡Adóptame!", precio: 40, emoji: "🦝", colorBadge: "#f5f5f4", colorTexto: "#57534e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mapache", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 108, nombre: "¡Adóptame!", precio: 40, emoji: "🐤", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pollito", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 109, nombre: "¡Adóptame!", precio: 40, emoji: "🐧", colorBadge: "#e2e8f0", colorTexto: "#0f172a", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pinguino", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 110, nombre: "¡Adóptame!", precio: 40, emoji: "🐺", colorBadge: "#e0e7ff", colorTexto: "#3730a3", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "lobo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 111, nombre: "¡Adóptame!", precio: 40, emoji: "🐨", colorBadge: "#f1f5f9", colorTexto: "#475569", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "koala", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 112, nombre: "¡Adóptame!", precio: 40, emoji: "🐶", colorBadge: "#ffedd5", colorTexto: "#9a3412", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "shiba", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 113, nombre: "¡Adóptame!", precio: 40, emoji: "👻", colorBadge: "#f8fafc", colorTexto: "#64748b", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "fantasma", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 114, nombre: "¡Adóptame!", precio: 40, emoji: "🐙", colorBadge: "#f3e8ff", colorTexto: "#6b21a8", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "pulpo", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 115, nombre: "¡Adóptame!", precio: 40, emoji: "🟢", colorBadge: "#ccfbf1", colorTexto: "#0f766e", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "slime", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 116, nombre: "¡Adóptame!", precio: 40, emoji: "🥟", colorBadge: "#dcfce7", colorTexto: "#166534", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "dumpling", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 117, nombre: "¡Adóptame!", precio: 40, emoji: "🧈", colorBadge: "#fef9c3", colorTexto: "#a16207", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "mantequilla", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
+    { id: 118, nombre: "¡Adóptame!", precio: 30, emoji: "🪶", colorBadge: "#d1fae5", colorTexto: "#047857", esUnico: true, prefijo: "SK", tipo: "skin", skinId: "quetzal", desc: "Un compañero nuevo te espera — tú le pones el nombre" },
     // —— Antojos (se pueden volver a comprar) ——
     { id: 1, nombre: "Gomitas", precio: 190, emoji: "🍬", colorBadge: "#fef3c7", colorTexto: "#d97706", esUnico: false, prefijo: "GM", desc: "Disfruta tu dosis de dulce diaria" },
     { id: 2, nombre: "Maní", precio: 190, emoji: "🥜", colorBadge: "#ffedd5", colorTexto: "#ea580c", esUnico: false, prefijo: "MN", desc: "El snack perfecto de media tarde" },
@@ -17037,7 +17802,7 @@ function renderizarTiendaAlpro() {
     const tabsMeta = [
         { id: 'antojos', label: '🍬 Antojos', hint: 'Snacks y cosas que se pueden comprar varias veces' },
         { id: 'unicos', label: '🎁 Únicos', hint: 'Productos físicos de una sola vez' },
-        { id: 'mascotas', label: '🐹 Mascotas', hint: 'Skins para tu compañero' },
+        { id: 'mascotas', label: '🐾 Adoptar', hint: 'Adopta un compañero y ponle nombre' },
         { id: 'personalizacion', label: '🎛️ Personalización', hint: 'Colores, fondos, frases y más' }
     ];
 
@@ -17136,14 +17901,16 @@ function renderizarTiendaAlpro() {
         const precioFormateado = item.precio.toLocaleString('en-US');
         let estiloDelEmoji = item.efectoEmoji ? item.efectoEmoji : "";
         const esFuente = !!(item.prefKey === 'font_ui' || item.prefKey === 'font_print' || item.fontStack);
+        const esMascotaAdopt = item.tipo === 'skin';
         const previewAa = esFuente ? 'Ag' : item.emoji;
         const fontClass = esFuente && item.prefValue ? (' tienda-font-aa tienda-aa-' + String(item.prefValue).replace(/[^a-z0-9_-]/gi,'')) : (esFuente ? ' tienda-font-aa' : '');
         const styleAa = esFuente
           ? ('font-family:' + (item.fontStack || 'inherit') + ';')
           : '';
+        const emojiWrapClass = esMascotaAdopt && !yaCanjeadoPermanente ? ' alpro-emoji-adopt' : '';
 
         divItem.innerHTML = `
-            <div class="contenedor-emoji-item${fontClass}" style="margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.55' : '1'}; ${estiloDelEmoji}${styleAa}">
+            <div class="contenedor-emoji-item${fontClass}${emojiWrapClass}" style="margin-bottom: 4px; opacity: ${yaCanjeadoPermanente ? '0.55' : '1'}; ${estiloDelEmoji}${styleAa}">
                 ${previewAa}
                 ${item.desc ? `<div class="tooltip-desc-sutil">${item.desc}</div>` : ''}
             </div>
@@ -17305,7 +18072,7 @@ function procesarCarrito() {
     // Mínimo 350 solo aplica a productos físicos (snacks / objetos)
     if (totalFisico > 0 && totalFisico < 350) {
         if (typeof alproAlert === 'function') {
-            alproAlert('Los productos físicos requieren un mínimo de 350 🪙.\nSkins y personalización no tienen mínimo.\nEntrega de físicos: los lunes.');
+            alproAlert('Los productos físicos requieren un mínimo de 350 🪙.\nMascotas y personalización no tienen mínimo.\nEntrega de físicos: los lunes.');
         }
         return;
     }
@@ -17777,14 +18544,99 @@ function ocultarCargandoHamster() {
   }
 }
 
+
+// ===== Órdenes sin número de compra (código SN) =====
+window.__alproOrdenConNumero = true;
+function alproEsCodigoSN(ord) {
+  // Nuevo: SN4821K · Viejo (compat): SN1112A3F2
+  return /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(ord || '').trim());
+}
+function alproGenerarCodigoSN() {
+  // Formato corto: SN + 4 dígitos + 1 letra  →  ej. SN4821K
+  var digits = '0123456789';
+  var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I/O para no confundir
+  function one() {
+    var d = '';
+    for (var i = 0; i < 4; i++) d += digits.charAt(Math.floor(Math.random() * 10));
+    return 'SN' + d + letters.charAt(Math.floor(Math.random() * letters.length));
+  }
+  var code = one();
+  var usado = function(c) {
+    c = String(c).toUpperCase();
+    try {
+      if (typeof datosLocales !== 'undefined' && Array.isArray(datosLocales)) {
+        if (datosLocales.some(function(x){ return x && String(x.orden).toUpperCase() === c; })) return true;
+      }
+    } catch (e1) {}
+    try {
+      if (!window.__alproSNUsados) window.__alproSNUsados = {};
+      if (window.__alproSNUsados[c]) return true;
+    } catch (e2) {}
+    return false;
+  };
+  var tries = 0;
+  while (usado(code) && tries < 40) {
+    code = one();
+    tries++;
+  }
+  try {
+    if (!window.__alproSNUsados) window.__alproSNUsados = {};
+    window.__alproSNUsados[String(code).toUpperCase()] = 1;
+  } catch (e3) {}
+  return code;
+}
+function alproSetModoOrden(conNumero) {
+  window.__alproOrdenConNumero = !!conNumero;
+  var inp = document.getElementById('orden');
+  var hint = document.getElementById('hintOrdenSN');
+  var bSi = document.getElementById('btnOrdenSi');
+  var bNo = document.getElementById('btnOrdenNo');
+  if (bSi) bSi.classList.toggle('alpro-orden-chip-on', !!conNumero);
+  if (bNo) bNo.classList.toggle('alpro-orden-chip-on', !conNumero);
+  if (!inp) return;
+  if (conNumero) {
+    inp.readOnly = false;
+    inp.placeholder = 'Ej: 15646';
+    inp.inputMode = 'numeric';
+    if (alproEsCodigoSN(inp.value)) inp.value = '';
+    if (hint) hint.style.display = 'none';
+  } else {
+    var code = alproGenerarCodigoSN();
+    inp.value = code;
+    inp.readOnly = true;
+    inp.placeholder = code;
+    inp.inputMode = 'text';
+    if (hint) hint.style.display = 'block';
+  }
+  try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+}
+window.alproSetModoOrden = alproSetModoOrden;
+window.alproEsCodigoSN = alproEsCodigoSN;
+window.alproGenerarCodigoSN = alproGenerarCodigoSN;
+
 // 🚀 3. FUNCIÓN DE VALIDACIÓN LIMPIA
 async function validarYPasarAlPaso2() {
   const inputOrden = document.getElementById('orden');
-  const numOrden = inputOrden ? inputOrden.value.trim() : '';
+  let numOrden = inputOrden ? inputOrden.value.trim() : '';
+
+  // Sin N°: asegurar código SN
+  if ((!numOrden || window.__alproOrdenConNumero === false) && window.__alproOrdenConNumero === false) {
+    if (!alproEsCodigoSN(numOrden)) {
+      numOrden = alproGenerarCodigoSN();
+      if (inputOrden) inputOrden.value = numOrden;
+    }
+  }
   
   if (!numOrden) {
     alproAlert("Por favor ingresa un número de orden para continuar.");
     return;
+  }
+  // Con N° normal: solo dígitos
+  if (window.__alproOrdenConNumero !== false && !alproEsCodigoSN(numOrden)) {
+    if (!/^\d+$/.test(numOrden)) {
+      alproAlert("El número de orden solo debe tener dígitos (o marca «No tiene N°»).");
+      return;
+    }
   }
 
   const btnSiguiente = document.getElementById('btnSiguiente1');
