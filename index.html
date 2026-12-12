@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-12a';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-12d';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -648,73 +648,14 @@ tr.fila-estilo-cross > td select { background: #f5f3ff !important; color: #5b21b
         .check-axel { width: 18px; height: 18px; cursor: pointer; accent-color: #10b981; vertical-align: middle; }
 .label-axel { font-size: 0.65em; color: var(--placeholder); display: block; font-weight: normal; margin-top: 2px; }
 
-/* Check despachado — un poco más chico; animación fluida al marcar y al desmarcar */
-.alpro-check {
-  display: inline-block;
-  position: relative;
+/* Check despachado nativo (visible y estable) */
+.check-axel {
+  width: 18px;
+  height: 18px;
   cursor: pointer;
-  font-size: 1rem;
-  user-select: none;
-  line-height: 0;
+  accent-color: #10b981;
   vertical-align: middle;
-}
-.alpro-check input {
-  position: absolute;
-  opacity: 0;
-  cursor: pointer;
-  height: 0;
-  width: 0;
-}
-.alpro-check .checkmark {
-  --clr: #0B6E4F;
-  position: relative;
-  top: 0;
-  left: 0;
-  height: 1.15em;
-  width: 1.15em;
-  background-color: #d1d5db;
-  border-radius: 50%;
-  transition: background-color 0.32s ease, border-radius 0.38s cubic-bezier(0.34, 1.2, 0.64, 1),
-              box-shadow 0.35s ease, transform 0.32s ease;
-  display: block;
-  transform: rotate(0deg) scale(1);
-}
-.alpro-check input:checked ~ .checkmark {
-  background-color: var(--clr);
-  border-radius: 0.4rem;
-  animation: alpro-check-pulse 480ms ease-in-out;
-}
-.alpro-check .checkmark:after {
-  content: "";
-  position: absolute;
-  left: 0.38em;
-  top: 0.18em;
-  width: 0.26em;
-  height: 0.48em;
-  border: solid #E0E0E2;
-  border-width: 0 0.14em 0.14em 0;
-  transform: rotate(45deg) scale(0);
-  opacity: 0;
-  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s, opacity 0.18s ease;
-}
-.alpro-check input:checked ~ .checkmark:after {
-  transform: rotate(45deg) scale(1);
-  opacity: 1;
-}
-@keyframes alpro-check-pulse {
-  0% { box-shadow: 0 0 0 0 #0B6E4F90; transform: rotate(14deg) scale(0.92); }
-  45% { transform: rotate(-10deg) scale(1.06); }
-  70% { box-shadow: 0 0 0 7px #0B6E4F40; transform: rotate(4deg) scale(1.02); }
-  100% { box-shadow: 0 0 0 0 transparent; transform: rotate(0) scale(1); }
-}
-.fila-despachada .alpro-check .checkmark {
-  --clr: #166534;
-}
-tr.alerta-total .alpro-check .checkmark {
-  background-color: #fca5a5;
-}
-tr.alerta-total .alpro-check input:checked ~ .checkmark {
-  --clr: #b91c1c;
+  flex-shrink: 0;
 }
 
 /* Iconos de movimiento rellenos — heredan color de la fila */
@@ -7304,52 +7245,66 @@ tbody.animar-entrada {
 
     <script>
         let guardandoAhora = false;
-        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyyi9TtVH4EKKBDzRXPD0iHR0fBlnP59EtSEHrtY4jMkRz0z9nLVZlWIcIyD3UBlcf5/exec";
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvvw7bgeW4dLSFlBlY0d6I3SkD9kjSy_0QFH7sdkJ4Hem0HMXiBY91zkI0o6IhBKx4/exec";
 
-        // 🛡️ Envío a Sheets resistente a cerrar la pestaña (sendBeacon + fetch de respaldo)
-        // No bloquea UI ni espera respuesta; prioriza que el POST salga aunque cierren al instante.
-        window.__alproPendientesNube = window.__alproPendientesNube || [];
+        // 🛡️ Envío a Sheets: 1 POST por N° de orden (debounce), sin reenviar la misma cola 4 veces
+        window.__alproPendientesNube = window.__alproPendientesNube || {};
+        window.__alproSendTimers = window.__alproSendTimers || {};
         function alproEnviarOrdenNube(item) {
             try {
                 if (!item || typeof URL_SCRIPT === 'undefined' || !URL_SCRIPT) return;
+                if (item.orden == null || String(item.orden).trim() === '') return;
                 item.miCambioReciente = item.miCambioReciente || Date.now();
+                var key = String(item.orden).trim().toUpperCase();
                 var body = JSON.stringify(item);
-                var okBeacon = false;
-                try {
-                    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-                        var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
-                        okBeacon = navigator.sendBeacon(URL_SCRIPT, blob);
-                    }
-                } catch (eB) { okBeacon = false; }
-                if (!okBeacon) {
-                    try {
-                        fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: body, keepalive: true })
-                            .catch(function () {});
-                    } catch (eF) {}
+                // Guardar SOLO la última versión de esta orden (no acumular Susan/Nata/Claudia)
+                window.__alproPendientesNube[key] = body;
+                if (window.__alproSendTimers[key]) {
+                    clearTimeout(window.__alproSendTimers[key]);
                 }
-                // Cola corta por si pagehide quiere reintentar (máx 8)
-                try {
-                    window.__alproPendientesNube.push(body);
-                    if (window.__alproPendientesNube.length > 8) {
-                        window.__alproPendientesNube = window.__alproPendientesNube.slice(-8);
-                    }
-                } catch (eQ) {}
+                window.__alproSendTimers[key] = setTimeout(function () {
+                    try {
+                        var payload = window.__alproPendientesNube[key];
+                        if (!payload) return;
+                        var okBeacon = false;
+                        try {
+                            if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+                                okBeacon = navigator.sendBeacon(URL_SCRIPT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+                            }
+                        } catch (eB) { okBeacon = false; }
+                        if (!okBeacon) {
+                            try {
+                                fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: payload, keepalive: true }).catch(function () {});
+                            } catch (eF) {}
+                        }
+                        // Ya salió: quitar de pendientes para que pagehide no la reenvíe
+                        try { delete window.__alproPendientesNube[key]; } catch (eD) {}
+                        try { delete window.__alproSendTimers[key]; } catch (eT) {}
+                    } catch (eSend) {}
+                }, 450);
             } catch (e) {}
         }
         function alproFlushPendientesNube() {
             try {
-                var q = window.__alproPendientesNube || [];
-                if (!q.length || typeof URL_SCRIPT === 'undefined' || !URL_SCRIPT) return;
-                for (var i = 0; i < q.length; i++) {
+                var map = window.__alproPendientesNube || {};
+                var keys = Object.keys(map);
+                if (!keys.length || typeof URL_SCRIPT === 'undefined' || !URL_SCRIPT) return;
+                keys.forEach(function (k) {
                     try {
+                        if (window.__alproSendTimers[k]) {
+                            clearTimeout(window.__alproSendTimers[k]);
+                            delete window.__alproSendTimers[k];
+                        }
+                        var payload = map[k];
+                        if (!payload) return;
                         if (navigator.sendBeacon) {
-                            navigator.sendBeacon(URL_SCRIPT, new Blob([q[i]], { type: 'text/plain;charset=UTF-8' }));
+                            navigator.sendBeacon(URL_SCRIPT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
                         } else {
-                            fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: q[i], keepalive: true }).catch(function(){});
+                            fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: payload, keepalive: true }).catch(function () {});
                         }
                     } catch (e1) {}
-                }
-                window.__alproPendientesNube = [];
+                });
+                window.__alproPendientesNube = {};
             } catch (e) {}
         }
         try {
@@ -9151,10 +9106,10 @@ function ejecutarRenderTabla() {
         {
             const warn = (!esAxel && esAntigua) ? `<span style="font-size:0.95rem;margin-left:2px;" title="Orden con atraso">⚠️</span>` : '';
             const checkHtml = esAxel
-              ? `<label class="alpro-check" title="Marcar despachado" onclick="event.stopPropagation()">
-                   <input type="checkbox" ${item.despachado ? 'checked' : ''} onclick="event.stopPropagation(); toggle('${item.orden}')">
-                   <span class="checkmark" aria-hidden="true"></span>
-                 </label>`
+              ? `<input type="checkbox" class="check-axel" title="Marcar despachado" ${item.despachado ? 'checked' : ''}
+                   onclick="event.stopPropagation(); toggle(String(this.getAttribute('data-orden')||''))"
+                   onchange="event.stopPropagation()"
+                   data-orden="${String(item.orden).replace(/"/g, '&quot;')}">`
               : '';
             const printHtml = esAnulada ? '' : `<button type="button" class="btn-reimprimir-hoja" data-orden="${String(item.orden).replace(/"/g, '')}"
                 title="Reimprimir hoja de pedido" aria-label="Reimprimir hoja de pedido"
@@ -9731,21 +9686,10 @@ function cambiarResp(orden, nuevo) {
     item.hora = horaActual;
     item.ultimaHora = horaActual; 
     item.miCambioReciente = Date.now();
-    // Guardar sin re-render completo → el color de fila hace transición suave (Dan → Danna, etc.)
+    // Re-render inmediato: el checkbox de Richard/Axel debe aparecer u ocultarse al toque
+    // (antes solo cambiaba el color y el check salía hasta el sync ~3s o al refrescar)
     try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eS) {}
-    try {
-      var tr = document.getElementById('fila-orden-' + orden);
-      if (tr && !item.despachado && item.responsable !== 'ANULADA') {
-        var esAx = (nuevo === 'Axel' || nuevo === 'Richard');
-        var fechaOrden = new Date(item.fecha + 'T00:00:00');
-        var hoyM = new Date(); hoyM.setHours(0,0,0,0);
-        var dias = (typeof calcularDiasHabiles === 'function') ? calcularDiasHabiles(fechaOrden, hoyM) : 0;
-        var hoyStr = (function(){ try { var n=new Date(),o=n.getTimezoneOffset()*60000; return new Date(n.getTime()-o).toISOString().split('T')[0]; } catch(e){ return ''; } })();
-        if (esAx && item.fecha !== hoyStr) tr.className = 'alerta-duda';
-        else if (!esAx && dias >= 2) tr.className = 'alerta-total';
-        else if (typeof getStyleClass === 'function') tr.className = getStyleClass(nuevo);
-      }
-    } catch (eT) {}
+    try { renderTable(); } catch (eR) {}
     if (typeof actualizarContadores === 'function') actualizarContadores();
     alproEnviarOrdenNube(item);
 }
