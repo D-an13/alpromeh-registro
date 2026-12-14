@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-14a';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-14c';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14390,7 +14390,7 @@ function ejecutarImpresionPedidoFisico(datos) {
             <table class="bloque-final-firmas" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 0.9px solid #000000; background: #ffffff;">
                 <tr style="border-bottom: 0.9px solid #000000;">
                     <td colspan="4" style="border-bottom: 0.9px solid #000000; padding: 7px 8px; font-weight: bold; font-size: 13.5px; width: 65%; color: #000000;">
-                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>${(datos.sinNumero || (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(datos.orden) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(datos.orden||'')))) ? ' <span style="font-weight:600;font-size:11px;">· (Sin número de orden)</span>' : ''}
+                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>${(datos.sinNumero || (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(datos.orden) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(datos.orden||'')))) ? ' <span style="font-weight:600;font-size:11px;">· (Sin numero de orden)</span>' : ''}
                     </td>
                     <td colspan="2" rowspan="3" style="vertical-align: middle; padding: 0 12px; font-weight: bold; width: 35%; border-left: 0.9px solid #000000; border-bottom: 0.9px solid #000000; color: #000000;">
                         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -18496,22 +18496,29 @@ function cambiarColorHamsterAleatorio() {
 // 🐹 2. MOSTRAR Y OCULTAR EL HÁMSTER
 function mostrarCargandoHamster() {
   cambiarColorHamsterAleatorio();
+  window.__alproHamsterGen = (window.__alproHamsterGen || 0) + 1;
+  var gen = window.__alproHamsterGen;
 
   const overlay = document.querySelector('.overlay-hamster');
   if (overlay) {
     if (overlay.parentNode !== document.body) {
       document.body.appendChild(overlay);
     }
-
-    requestAnimationFrame(() => {
+    requestAnimationFrame(function () {
+      // Si ya se pidió ocultar, no re-mostrar (evita hamster eterno)
+      if (gen !== window.__alproHamsterGen) return;
+      if (window.__alproHamsterOculto) return;
       overlay.classList.remove('oculto');
     });
+    window.__alproHamsterOculto = false;
   } else {
     console.warn("⚠️ No se encontró la clase .overlay-hamster en el HTML");
   }
 }
 
 function ocultarCargandoHamster() {
+  window.__alproHamsterGen = (window.__alproHamsterGen || 0) + 1;
+  window.__alproHamsterOculto = true;
   const overlay = document.querySelector('.overlay-hamster');
   if (overlay) {
     overlay.classList.add('oculto');
@@ -18667,59 +18674,16 @@ async function validarYPasarAlPaso2() {
     btnSiguiente.disabled = true;
   }
 
+  // Normalizar; la existencia SOLO se confirma en Sheets (local puede estar desfasado)
+  try {
+    var _norm = String(numOrden).replace(/\s+/g, '');
+    if (_norm !== numOrden && inputOrden) inputOrden.value = _norm;
+    numOrden = _norm || numOrden;
+  } catch (eN) {}
+
   mostrarCargandoHamster();
 
   try {
-    // Normalizar espacios; chequeo local rápido
-    try {
-      var _norm = String(numOrden).replace(/\s+/g, '');
-      if (_norm !== numOrden && inputOrden) inputOrden.value = _norm;
-      numOrden = _norm || numOrden;
-      if (typeof datosLocales !== 'undefined' && Array.isArray(datosLocales)) {
-        var yaLocal = datosLocales.find(function(d) {
-          return d && String(d.orden).replace(/\s+/g, '') === String(numOrden);
-        });
-        if (yaLocal) {
-          ocultarCargandoHamster();
-          if (btnSiguiente) {
-            btnSiguiente.disabled = false;
-            btnSiguiente.innerHTML = textoOriginal;
-          }
-          // Reusar modal de existente con datos locales
-          var dataLocal = {
-            existe: true,
-            orden: yaLocal.orden,
-            fecha: yaLocal.fecha,
-            inst: yaLocal.inst,
-            pers: yaLocal.pers || yaLocal.persona,
-            responsable: yaLocal.responsable,
-            nombreHoja: 'Local / sincronizado',
-            totalVeces: 1
-          };
-          const lblOrden = document.getElementById('lblNumOrdenModal');
-          const txtVeces = document.getElementById('lblVecesModal');
-          const detalles = document.getElementById('detallesOrdenModal');
-          const modal = document.getElementById('modalOrdenExistente');
-          if (lblOrden) lblOrden.innerText = '#' + (dataLocal.orden || numOrden);
-          if (txtVeces) txtVeces.innerHTML = '';
-          if (detalles) {
-            detalles.innerHTML = '<strong>📂 Origen:</strong> ' + dataLocal.nombreHoja + '<br>' +
-              '<strong>📅 Fecha:</strong> ' + (dataLocal.fecha || 'N/A') + '<br>' +
-              '<strong>🏢 Institución:</strong> ' + (dataLocal.inst || 'N/A') + '<br>' +
-              '<strong>👤 Recibió:</strong> ' + (dataLocal.pers || 'N/A') + '<br>' +
-              '<strong>📋 Responsable:</strong> ' + (dataLocal.responsable || 'N/A');
-          }
-          if (modal) {
-            document.body.appendChild(modal);
-            modal.style.setProperty('display', 'flex', 'important');
-          } else {
-            alproAlert('Esta orden ya está en la tabla: #' + numOrden);
-          }
-          return;
-        }
-      }
-    } catch (eLoc) {}
-
     const url = `${URL_SCRIPT}?validarOrden=${encodeURIComponent(numOrden)}`;
     const response = await fetch(url, { redirect: 'follow' });
     const textData = await response.text(); 
