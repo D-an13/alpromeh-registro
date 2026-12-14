@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-12d';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-14a';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1132,6 +1132,36 @@ th { background: var(--primary); color: white; text-transform: uppercase; }
   border-color: var(--primary, #1e3a8a);
   background: color-mix(in srgb, var(--primary, #1e3a8a) 14%, transparent);
   color: var(--primary, #1e3a8a);
+}
+.alpro-hint-sn {
+  display: block;
+  min-height: 1.1em;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.alpro-hint-sn.is-on {
+  opacity: 1;
+}
+.alpro-hint-sn .sn-ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(5px);
+  animation: alproHintChar 0.28s ease forwards;
+}
+@keyframes alproHintChar {
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alpro-hint-sn .sn-ch {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 .alpro-badge-sn {
   display: inline-block;
@@ -6914,15 +6944,15 @@ tbody.animar-entrada {
             <div id="seccionPaso1">
                 <div class="form-grid">
                     <div>
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                        <label style="margin:0;">NO. DE ORDEN:</label>
-                        <div class="alpro-orden-modo" style="display:flex;gap:5px;flex-shrink:0;">
+                      <div class="alpro-orden-label-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <label style="margin:0;white-space:nowrap;">NO. DE ORDEN:</label>
+                        <div class="alpro-orden-modo" style="display:inline-flex;gap:5px;align-items:center;">
                           <button type="button" id="btnOrdenSi" class="alpro-orden-chip alpro-orden-chip-on" onclick="alproSetModoOrden(true)">Sí tiene N°</button>
                           <button type="button" id="btnOrdenNo" class="alpro-orden-chip" onclick="alproSetModoOrden(false)">No tiene N°</button>
                         </div>
                       </div>
                       <input type="text" id="orden" placeholder="Ej: 15646" inputmode="numeric" autocomplete="off" required>
-                      <small id="hintOrdenSN" style="display:none;color:#64748b;font-size:0.75rem;font-weight:600;margin-top:4px;">Código interno · no es N° de compra</small>
+                      <small id="hintOrdenSN" class="alpro-hint-sn" aria-live="polite" style="display:none;"></small>
                     </div>
                     <div><label>FECHA DE IMPRESIÓN:</label><input type="date" id="fecha" required></div>
                     <div><label>INSTITUCIÓN:</label><input type="text" id="institucion" placeholder="Nombre de la entidad" required onblur="this.value=String(this.value||'').trim().toUpperCase()"></div>
@@ -7245,7 +7275,7 @@ tbody.animar-entrada {
 
     <script>
         let guardandoAhora = false;
-        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvvw7bgeW4dLSFlBlY0d6I3SkD9kjSy_0QFH7sdkJ4Hem0HMXiBY91zkI0o6IhBKx4/exec";
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyyi9TtVH4EKKBDzRXPD0iHR0fBlnP59EtSEHrtY4jMkRz0z9nLVZlWIcIyD3UBlcf5/exec";
 
         // 🛡️ Envío a Sheets: 1 POST por N° de orden (debounce), sin reenviar la misma cola 4 veces
         window.__alproPendientesNube = window.__alproPendientesNube || {};
@@ -14360,7 +14390,7 @@ function ejecutarImpresionPedidoFisico(datos) {
             <table class="bloque-final-firmas" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 0.9px solid #000000; background: #ffffff;">
                 <tr style="border-bottom: 0.9px solid #000000;">
                     <td colspan="4" style="border-bottom: 0.9px solid #000000; padding: 7px 8px; font-weight: bold; font-size: 13.5px; width: 65%; color: #000000;">
-                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>${(datos.sinNumero || (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(datos.orden) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(datos.orden||'')))) ? ' <span style="font-weight:600;font-size:11px;">· Sin numero de orden</span>' : ''}
+                        ORDEN DE COMPRA NO. <span style="font-weight: 800; margin-left: 4px;">${datos.orden || ''}</span>${(datos.sinNumero || (typeof alproEsCodigoSN === 'function' ? alproEsCodigoSN(datos.orden) : /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(datos.orden||'')))) ? ' <span style="font-weight:600;font-size:11px;">· (Sin número de orden)</span>' : ''}
                     </td>
                     <td colspan="2" rowspan="3" style="vertical-align: middle; padding: 0 12px; font-weight: bold; width: 35%; border-left: 0.9px solid #000000; border-bottom: 0.9px solid #000000; color: #000000;">
                         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -18492,16 +18522,16 @@ function ocultarCargandoHamster() {
 // ===== Órdenes sin número de compra (código SN) =====
 window.__alproOrdenConNumero = true;
 function alproEsCodigoSN(ord) {
-  // Nuevo: SN4821K · Viejo (compat): SN1112A3F2
-  return /^SN\d{4}([A-Z]|[A-Z0-9]{4})$/i.test(String(ord || '').trim());
+  // Actual: SN + 5 dígitos + 1 letra (SN48217K) · compat 4 dígitos / formato viejo
+  return /^SN(\d{5}[A-Z]|\d{4}[A-Z]|\d{4}[A-Z0-9]{4})$/i.test(String(ord || '').trim());
 }
 function alproGenerarCodigoSN() {
-  // Formato corto: SN + 4 dígitos + 1 letra  →  ej. SN4821K
+  // ~2.4 millones: SN + 5 dígitos + 1 letra (sin I/O)
   var digits = '0123456789';
-  var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I/O para no confundir
+  var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   function one() {
     var d = '';
-    for (var i = 0; i < 4; i++) d += digits.charAt(Math.floor(Math.random() * 10));
+    for (var i = 0; i < 5; i++) d += digits.charAt(Math.floor(Math.random() * 10));
     return 'SN' + d + letters.charAt(Math.floor(Math.random() * letters.length));
   }
   var code = one();
@@ -18519,7 +18549,7 @@ function alproGenerarCodigoSN() {
     return false;
   };
   var tries = 0;
-  while (usado(code) && tries < 40) {
+  while (usado(code) && tries < 50) {
     code = one();
     tries++;
   }
@@ -18529,7 +18559,34 @@ function alproGenerarCodigoSN() {
   } catch (e3) {}
   return code;
 }
+function alproHintSNAnimar(el, texto) {
+  if (!el) return;
+  if (window.__alproHintSNTimer) {
+    clearTimeout(window.__alproHintSNTimer);
+    window.__alproHintSNTimer = null;
+  }
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (eR) {}
+  el.style.display = 'block';
+  el.classList.add('is-on');
+  if (reduce) {
+    el.textContent = texto;
+    return;
+  }
+  el.innerHTML = '';
+  var parts = Array.from(texto);
+  var frag = document.createDocumentFragment();
+  parts.forEach(function (ch, i) {
+    var span = document.createElement('span');
+    span.className = 'sn-ch';
+    span.textContent = ch === ' ' ? '\u00a0' : ch;
+    span.style.animationDelay = (i * 18) + 'ms';
+    frag.appendChild(span);
+  });
+  el.appendChild(frag);
+}
 function alproSetModoOrden(conNumero) {
+  var prevModoConNumero = (window.__alproOrdenConNumero !== false);
   window.__alproOrdenConNumero = !!conNumero;
   var inp = document.getElementById('orden');
   var hint = document.getElementById('hintOrdenSN');
@@ -18543,14 +18600,33 @@ function alproSetModoOrden(conNumero) {
     inp.placeholder = 'Ej: 15646';
     inp.inputMode = 'numeric';
     if (alproEsCodigoSN(inp.value)) inp.value = '';
-    if (hint) hint.style.display = 'none';
+    window.__alproSNCodigoActual = '';
+    if (hint) {
+      hint.classList.remove('is-on');
+      hint.innerHTML = '';
+      hint.style.display = 'none';
+    }
   } else {
-    var code = alproGenerarCodigoSN();
+    // Solo genera al PASAR a "No tiene N°". Re-clic en el mismo modo = mismo código.
+    var yaEstabaEnSN = !prevModoConNumero;
+    var codeActual = String(inp.value || '').trim();
+    var code;
+    if (yaEstabaEnSN && alproEsCodigoSN(codeActual)) {
+      code = codeActual.toUpperCase();
+    } else if (window.__alproSNCodigoActual && alproEsCodigoSN(window.__alproSNCodigoActual)) {
+      code = String(window.__alproSNCodigoActual).toUpperCase();
+    } else {
+      code = alproGenerarCodigoSN();
+    }
+    window.__alproSNCodigoActual = code;
     inp.value = code;
     inp.readOnly = true;
     inp.placeholder = code;
     inp.inputMode = 'text';
-    if (hint) hint.style.display = 'block';
+    // Animar hint solo la primera vez que entramos al modo (no al re-clic)
+    if (!yaEstabaEnSN || !(hint && hint.classList.contains('is-on'))) {
+      alproHintSNAnimar(hint, 'Código interno · no es N° de orden');
+    }
   }
   try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
 }
