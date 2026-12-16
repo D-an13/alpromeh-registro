@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-14c';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-16d';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,6 +230,93 @@ button.delete-button-art:hover .trash-svg {
 #alproPresenciaBar #alproPresenciaTxt {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Pastilla orden en pasos 2–3 (derecha del encabezado) */
+#alproOrdenPill {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  max-width: min(42%, 220px);
+  padding: 3px 11px 3px 10px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--primary, #1e3a8a);
+  background: color-mix(in srgb, var(--primary, #1e3a8a) 10%, var(--bg-card, #fff));
+  border: 1px solid color-mix(in srgb, var(--primary, #1e3a8a) 28%, transparent);
+  box-shadow: none;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  outline: none !important;
+  transition: opacity 0.3s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#alproOrdenPill:focus,
+#alproOrdenPill:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#alproOrdenPill.op-visible {
+  display: inline-flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+#alproOrdenPill .op-label {
+  color: color-mix(in srgb, var(--primary, #1e3a8a) 55%, #64748b);
+  font-weight: 600;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#alproOrdenPill .op-num {
+  color: var(--primary, #1e3a8a);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+  font-variant-numeric: tabular-nums;
+}
+#alproOrdenPill.op-editing {
+  cursor: default;
+  padding: 2px 8px;
+  gap: 4px;
+}
+#alproOrdenPill.op-editing .op-label {
+  display: none;
+}
+#alproOrdenPill.op-editing input#alproOrdenPillEdit {
+  width: 108px;
+  max-width: 38vw;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--primary, #1e3a8a) 45%, transparent);
+  border-radius: 6px;
+  background: var(--input-bg, #fff);
+  color: var(--text-main, #1e293b);
+  outline: none;
+  box-shadow: none;
+}
+[data-theme="dark"] #alproOrdenPill {
+  background: color-mix(in srgb, var(--primary, #3b82f6) 18%, var(--bg-card, #1e293b));
+  border-color: color-mix(in srgb, var(--primary, #3b82f6) 35%, transparent);
+}
+[data-theme="dark"] #alproOrdenPill .op-label {
+  color: color-mix(in srgb, var(--primary, #3b82f6) 50%, #94a3b8);
+}
+[data-theme="dark"] #alproOrdenPill .op-num {
+  color: color-mix(in srgb, var(--primary, #3b82f6) 85%, #fff);
 }
 
 
@@ -2870,19 +2957,21 @@ body:has(.banner-historico:not([style*="display: none"]):not([style*="display:no
     justify-content: center;
     margin: 6px auto 12px auto;
     padding: 0;
-    width: fit-content;
+    width: 100%;
     max-width: 100%;
     background: transparent;
     border: none;
     box-shadow: none;
-    aspect-ratio: 442 / 142;
     height: 1.875em;
 }
 
 .stepper-3-wrap {
     position: relative;
-    width: 100%;
     height: 100%;
+    aspect-ratio: 442 / 142;
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0 auto;
 }
 
 .stepper-3-wrap .stepper-svg {
@@ -6908,6 +6997,10 @@ tbody.animar-entrada {
         </div>
 
        <div id="indicadorPasos" class="stepper-container" style="display: none;" data-paso="1">
+            <div id="alproOrdenPill" title="Clic para editar el N° de orden" role="button">
+              <span class="op-label">Orden</span>
+              <span class="op-num" id="alproOrdenPillNum">—</span>
+            </div>
             <!-- From Uiverse.io by njesenberger - https://uiverse.io/njesenberger/friendly-otter-40 (adaptado a 3 nodos) -->
             <div class="stepper-3-wrap" aria-hidden="true">
               <svg class="stepper-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 142">
@@ -6951,7 +7044,7 @@ tbody.animar-entrada {
                           <button type="button" id="btnOrdenNo" class="alpro-orden-chip" onclick="alproSetModoOrden(false)">No tiene N°</button>
                         </div>
                       </div>
-                      <input type="text" id="orden" placeholder="Ej: 15646" inputmode="numeric" autocomplete="off" required>
+                      <input type="text" id="orden" placeholder="Ej: 15646 o 446-2026" inputmode="text" autocomplete="off" required>
                       <small id="hintOrdenSN" class="alpro-hint-sn" aria-live="polite" style="display:none;"></small>
                     </div>
                     <div><label>FECHA DE IMPRESIÓN:</label><input type="date" id="fecha" required></div>
@@ -9490,6 +9583,9 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
         observaciones: modoPedidoActivo ? document.getElementById('observacionesPedido').value.trim() : "",
         detallesPedido: modoPedidoActivo ? JSON.stringify(articulosPedidoActual) : ""
     };
+    try {
+      if (modoPedidoActivo && nuevoRegistro.nog) alproNogUltimoGuardar(nuevoRegistro.nog);
+    } catch (eNogSave) {}
 
     if (!modoPedidoActivo && (!productoTemporal || productoTemporal.trim() === "")) {
         btnGuardar.disabled = false;
@@ -15947,6 +16043,7 @@ function cambiarPaso(paso) {
     }
 
     validarBloqueoBotonVerde();
+    try { if (typeof alproOrdenPillActualizar === 'function') alproOrdenPillActualizar(); } catch (ePill) {}
 }
 
 // Desactiva o activa atributos nativos para evitar bloqueos de validación HTML al navegar por las pestañas
@@ -16036,6 +16133,19 @@ function obtenerVistaPreviaDescripcion(valorCelda) {
 let articulosPedidoActual = [];
 
 // Mostrar/Ocultar el input de NOG de acuerdo al Radio Button seleccionado
+function alproNogUltimoGuardar(val) {
+  try {
+    var v = String(val || '').trim();
+    if (v) localStorage.setItem('alpro_ultimo_nog', v);
+  } catch (e) {}
+}
+function alproNogUltimoLeer() {
+  try {
+    return localStorage.getItem('alpro_ultimo_nog') || '';
+  } catch (e2) {
+    return '';
+  }
+}
 function evaluarMostrarNog() {
     const radioCompraDirecta = document.querySelector('input[name="tipoContratacion"][value="Compra Directa"]');
     const contenedorNog = document.getElementById('contenedorCampoNog');
@@ -16047,8 +16157,19 @@ function evaluarMostrarNog() {
     if (esDirecta) {
         contenedorNog.hidden = false;
         contenedorNog.classList.add('is-open');
-        if (inputNog) inputNog.setAttribute('required', 'required');
+        if (inputNog) {
+            inputNog.setAttribute('required', 'required');
+            // Restaurar último NOG si el campo está vacío
+            if (!String(inputNog.value || '').trim()) {
+                var ultimo = alproNogUltimoLeer();
+                if (ultimo) inputNog.value = ultimo;
+            }
+        }
     } else {
+        // Antes de ocultar, recordar el NOG escrito (si había)
+        if (inputNog && String(inputNog.value || '').trim()) {
+            alproNogUltimoGuardar(inputNog.value);
+        }
         contenedorNog.classList.remove('is-open');
         if (inputNog) {
             inputNog.removeAttribute('required');
@@ -16341,59 +16462,138 @@ function obtenerProductosDesdeTablas() {
 function configurarBuscadorPredictivo(inputId, contenedorId, callbackDatos) {
     const input = document.getElementById(inputId);
     const contenedor = document.getElementById(contenedorId);
+    if (!input || !contenedor) return;
 
-    input.addEventListener("input", function() {
-        const textoBuscar = this.value.trim().toLowerCase();
-        contenedor.innerHTML = ""; 
+    var idxActivo = 0;
+    var esUnidad = (inputId === 'addCod');
 
-        if (!textoBuscar) {
-            contenedor.style.display = "none";
+    function pintarActivo() {
+        var ops = contenedor.querySelectorAll('[data-alpro-sug]');
+        ops.forEach(function (el, i) {
+            el.style.background = (i === idxActivo)
+              ? 'color-mix(in srgb, var(--primary, #1e3a8a) 16%, transparent)'
+              : 'none';
+            el.style.fontWeight = (i === idxActivo) ? '700' : '400';
+            el.style.color = (i === idxActivo)
+              ? 'var(--primary, #1e3a8a)'
+              : 'var(--text-main, #1e293b)';
+        });
+        if (ops[idxActivo]) {
+            try { ops[idxActivo].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+    }
+
+    function renderLista(filtrados, preselectFirst) {
+        contenedor.innerHTML = '';
+        if (!filtrados || !filtrados.length) {
+            contenedor.style.display = 'none';
             return;
         }
-
-        // Jalar los datos frescos de las tablas en este preciso segundo
-        const listaActual = callbackDatos();
-        const filtrados = listaActual.filter(item => item.toLowerCase().includes(textoBuscar));
-
-        if (filtrados.length === 0) {
-            contenedor.style.display = "none";
-            return;
-        }
-
-        // Renderizar las opciones sugeridas abajo del input
-        filtrados.forEach(item => {
-            const divOpcion = document.createElement("div");
+        filtrados.forEach(function (item, i) {
+            var divOpcion = document.createElement('div');
             divOpcion.textContent = item;
-            divOpcion.style.padding = "8px 12px";
-            divOpcion.style.cursor = "pointer";
-            divOpcion.style.fontSize = "0.85rem";
-            divOpcion.style.color = "#1e293b";
-            divOpcion.style.borderBottom = "1px solid #f1f5f9";
-            divOpcion.style.textAlign = "left"; // Forzar alineación limpia
-            
-            divOpcion.onmouseenter = () => divOpcion.style.background = "#f1f5f9";
-            divOpcion.onmouseleave = () => divOpcion.style.background = "none";
-
-            divOpcion.addEventListener("click", function() {
-                input.value = item; 
-                contenedor.style.display = "none"; 
-                
-                // Si seleccionó producto, mandar el foco directo al precio
-                if(inputId === "addDesc") {
-                    document.getElementById("addPrecio").focus();
+            divOpcion.setAttribute('data-alpro-sug', '1');
+            divOpcion.style.padding = '8px 12px';
+            divOpcion.style.cursor = 'pointer';
+            divOpcion.style.fontSize = '0.85rem';
+            divOpcion.style.color = '#1e293b';
+            divOpcion.style.borderBottom = '1px solid #f1f5f9';
+            divOpcion.style.textAlign = 'left';
+            divOpcion.onmouseenter = function () {
+                idxActivo = i;
+                pintarActivo();
+            };
+            divOpcion.addEventListener('click', function () {
+                input.value = item;
+                contenedor.style.display = 'none';
+                if (inputId === 'addDesc') {
+                    var pr = document.getElementById('addPrecio');
+                    if (pr) pr.focus();
+                } else if (esUnidad) {
+                    var desc = document.getElementById('addDesc');
+                    if (desc) desc.focus();
                 }
             });
-
             contenedor.appendChild(divOpcion);
         });
+        idxActivo = preselectFirst ? 0 : Math.min(idxActivo, filtrados.length - 1);
+        contenedor.style.display = 'block';
+        pintarActivo();
+    }
 
-        contenedor.style.display = "block";
+    function abrirSugerencias(forzarTodas) {
+        var textoBuscar = input.value.trim().toLowerCase();
+        var listaActual = callbackDatos() || [];
+        var filtrados;
+        if (forzarTodas || !textoBuscar) {
+            filtrados = listaActual.slice();
+        } else {
+            filtrados = listaActual.filter(function (item) {
+                return item.toLowerCase().includes(textoBuscar);
+            });
+        }
+        renderLista(filtrados, true);
+    }
+
+    input.addEventListener('input', function () {
+        abrirSugerencias(false);
     });
 
-    // Cerrar si hacen clic afuera
-    document.addEventListener("click", function(e) {
-        if (e.target !== input && e.target !== contenedor) {
-            contenedor.style.display = "none";
+    // Unidad de venta: al foco abrir lista con 1ª opción marcada (Enter = elegir)
+    if (esUnidad) {
+        input.addEventListener('focus', function () {
+            abrirSugerencias(true);
+        });
+        input.addEventListener('click', function () {
+            if (contenedor.style.display !== 'block') abrirSugerencias(true);
+        });
+    }
+
+    input.addEventListener('keydown', function (ev) {
+        var abierto = contenedor.style.display === 'block';
+        var ops = contenedor.querySelectorAll('[data-alpro-sug]');
+        if (ev.key === 'ArrowDown') {
+            if (!abierto) abrirSugerencias(esUnidad);
+            ops = contenedor.querySelectorAll('[data-alpro-sug]');
+            if (!ops.length) return;
+            ev.preventDefault();
+            idxActivo = Math.min(idxActivo + 1, ops.length - 1);
+            pintarActivo();
+            return;
+        }
+        if (ev.key === 'ArrowUp') {
+            if (!abierto || !ops.length) return;
+            ev.preventDefault();
+            idxActivo = Math.max(idxActivo - 1, 0);
+            pintarActivo();
+            return;
+        }
+        if (ev.key === 'Enter') {
+            if (abierto && ops.length) {
+                ev.preventDefault();
+                var elegido = ops[idxActivo] || ops[0];
+                if (elegido) {
+                    input.value = elegido.textContent;
+                    contenedor.style.display = 'none';
+                    if (esUnidad) {
+                        var desc2 = document.getElementById('addDesc');
+                        if (desc2) desc2.focus();
+                    } else if (inputId === 'addDesc') {
+                        var pr2 = document.getElementById('addPrecio');
+                        if (pr2) pr2.focus();
+                    }
+                }
+            }
+            return;
+        }
+        if (ev.key === 'Escape') {
+            contenedor.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target !== input && !contenedor.contains(e.target)) {
+            contenedor.style.display = 'none';
         }
     });
 }
@@ -18604,8 +18804,8 @@ function alproSetModoOrden(conNumero) {
   if (!inp) return;
   if (conNumero) {
     inp.readOnly = false;
-    inp.placeholder = 'Ej: 15646';
-    inp.inputMode = 'numeric';
+    inp.placeholder = 'Ej: 15646 o 446-2026';
+    inp.inputMode = 'text';
     if (alproEsCodigoSN(inp.value)) inp.value = '';
     window.__alproSNCodigoActual = '';
     if (hint) {
@@ -18641,6 +18841,143 @@ window.alproSetModoOrden = alproSetModoOrden;
 window.alproEsCodigoSN = alproEsCodigoSN;
 window.alproGenerarCodigoSN = alproGenerarCodigoSN;
 
+// —— Pastilla “Orden N° …” en pasos 2 y 3 (editable) ——
+function alproOrdenPillActualizar() {
+  var pill = document.getElementById('alproOrdenPill');
+  var numEl = document.getElementById('alproOrdenPillNum');
+  if (!pill || !numEl) return;
+  var paso = (typeof pasoActual === 'number') ? pasoActual : 1;
+  var inp = document.getElementById('orden');
+  var val = inp && inp.value ? String(inp.value).trim() : '';
+  if (paso >= 2 && val) {
+    if (!pill.classList.contains('op-editing')) {
+      numEl.textContent = val;
+      numEl.style.display = '';
+    }
+    pill.classList.add('op-visible');
+  } else {
+    pill.classList.remove('op-visible');
+    if (pill.classList.contains('op-editing')) {
+      var oldIn = document.getElementById('alproOrdenPillEdit');
+      if (oldIn) try { oldIn.remove(); } catch (eR) {}
+      pill.classList.remove('op-editing');
+      numEl.style.display = '';
+    }
+  }
+}
+function alproOrdenPillIniciarEdicion(ev) {
+  if (ev) {
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (eS) {}
+  }
+  var pill = document.getElementById('alproOrdenPill');
+  var numEl = document.getElementById('alproOrdenPillNum');
+  var inpOrden = document.getElementById('orden');
+  if (!pill || !numEl) return;
+  if (pill.classList.contains('op-editing')) return;
+  if (!pill.classList.contains('op-visible')) return;
+
+  var actual = inpOrden ? String(inpOrden.value || '').trim() : String(numEl.textContent || '').trim();
+  if (actual === '—') actual = '';
+
+  // limpiar input previo por si quedó colgado
+  var prev = document.getElementById('alproOrdenPillEdit');
+  if (prev) try { prev.remove(); } catch (eP) {}
+
+  pill.classList.add('op-editing');
+  numEl.style.display = 'none';
+
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.id = 'alproOrdenPillEdit';
+  input.value = actual;
+  input.maxLength = 40;
+  input.setAttribute('aria-label', 'Editar número de orden');
+  input.autocomplete = 'off';
+
+  var committed = false;
+  function terminarUI(nuevoTxt) {
+    try { input.remove(); } catch (e0) {}
+    numEl.style.display = '';
+    if (nuevoTxt) numEl.textContent = nuevoTxt;
+    pill.classList.remove('op-editing');
+    alproOrdenPillActualizar();
+  }
+  function commit() {
+    if (committed) return;
+    committed = true;
+    var nuevo = String(input.value || '').replace(/\s+/g, '').trim();
+    if (!nuevo) {
+      terminarUI(null);
+      return;
+    }
+    var esSN = (typeof alproEsCodigoSN === 'function' && alproEsCodigoSN(nuevo));
+    if (!esSN && window.__alproOrdenConNumero !== false) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9\-\/]*$/.test(nuevo)) {
+        committed = false;
+        if (typeof alproAlert === 'function') {
+          alproAlert('El N° de orden puede tener letras, números y guion (ej. 446-2026).');
+        }
+        try { input.focus(); } catch (eF0) {}
+        return;
+      }
+    }
+    if (inpOrden) {
+      inpOrden.value = nuevo;
+      try { inpOrden.dispatchEvent(new Event('input', { bubbles: true })); } catch (e1) {}
+      try { inpOrden.dispatchEvent(new Event('change', { bubbles: true })); } catch (e2) {}
+    }
+    terminarUI(nuevo);
+  }
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      committed = true;
+      terminarUI(null);
+    }
+  });
+  // blur con delay: evita cerrar al mismo clic que abre
+  input.addEventListener('blur', function () {
+    setTimeout(function () { commit(); }, 150);
+  });
+
+  pill.appendChild(input);
+  // focus en el siguiente frame para que el clic actual no lo robe
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      try { input.focus(); input.select(); } catch (eF) {}
+    });
+  });
+}
+window.alproOrdenPillIniciarEdicion = alproOrdenPillIniciarEdicion;
+window.alproOrdenPillActualizar = alproOrdenPillActualizar;
+
+(function initAlproOrdenPill() {
+  function bind() {
+    var pill = document.getElementById('alproOrdenPill');
+    if (!pill || pill._alproBound) return;
+    pill._alproBound = true;
+    // mousedown: más fiable que click (no compite con focus outline)
+    pill.addEventListener('mousedown', function (ev) {
+      if (ev.button !== 0) return;
+      if (pill.classList.contains('op-editing')) return;
+      if (ev.target && (ev.target.id === 'alproOrdenPillEdit' || ev.target.tagName === 'INPUT')) return;
+      alproOrdenPillIniciarEdicion(ev);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+  // re-bind por si el DOM se movió
+  setTimeout(bind, 800);
+  document.addEventListener('alpro:paso', function () {
+    try { alproOrdenPillActualizar(); } catch (e) {}
+  });
+})();
+
 // 🚀 3. FUNCIÓN DE VALIDACIÓN LIMPIA
 async function validarYPasarAlPaso2() {
   const inputOrden = document.getElementById('orden');
@@ -18658,10 +18995,10 @@ async function validarYPasarAlPaso2() {
     alproAlert("Por favor ingresa un número de orden para continuar.");
     return;
   }
-  // Con N° normal: solo dígitos
+  // Con N° normal: dígitos, letras y guion (ej. 446-2026). SN tiene su propio formato.
   if (window.__alproOrdenConNumero !== false && !alproEsCodigoSN(numOrden)) {
-    if (!/^\d+$/.test(numOrden)) {
-      alproAlert("El número de orden solo debe tener dígitos (o marca «No tiene N°»).");
+    if (!/^[A-Za-z0-9][A-Za-z0-9\-\/]*$/.test(numOrden)) {
+      alproAlert("El N° de orden puede tener letras, números y guion (ej. 446-2026).");
       return;
     }
   }
