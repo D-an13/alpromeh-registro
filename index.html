@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-16d';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-17a';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6982,22 +6982,12 @@ tbody.animar-entrada {
         <input type="checkbox" id="switchModoPedido" onchange="alternarModoPedido()">
         <span class="slider-ios"></span>
     </label>
-    
-    <div class="historial-pedido-container" id="menuHistorialPedidos">
-        <button type="button" class="btn-historial-puntos" onclick="toggleMenuHistorial(event)">⋮</button>
-        <div class="dropdown-historial-pedidos" id="dropdownHistorial">
-            <div class="dropdown-header-alpro">Reimprimir últimas 3:</div>
-            <div id="listaUltimosPedidos">
-                <span class="dropdown-vacio">No hay órdenes recientes</span>
-            </div>
-        </div>
-    </div>
 </div>
 
         </div>
 
        <div id="indicadorPasos" class="stepper-container" style="display: none;" data-paso="1">
-            <div id="alproOrdenPill" title="Clic para editar el N° de orden" role="button">
+            <div id="alproOrdenPill" title="Clic para editar el N° de orden" role="button" onclick="if(window.alproOrdenPillIniciarEdicion)alproOrdenPillIniciarEdicion(event);">
               <span class="op-label">Orden</span>
               <span class="op-num" id="alproOrdenPillNum">—</span>
             </div>
@@ -15816,11 +15806,6 @@ function alternarModoPedido() {
         textoSwitch.innerText = "HOJA DE PEDIDO";
         textoSwitch.style.color = "#34c759";
         textoSwitch.style.fontWeight = "700";
-        
-        // 🔥 MODIFICACIÓN OPTIMIZADA: Abre el ancho fluidamente inyectando la clase activa
-        if (menuHistorial) {
-            menuHistorial.classList.add('mostrar-puntos');
-        }
         
         // 🚫 AL ACTIVAR: El botón se esconde de inmediato con Zoom Out elástico
         if (btnLapicito) {
