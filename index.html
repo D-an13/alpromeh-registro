@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-17a';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-20d';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -233,17 +233,31 @@ button.delete-button-art:hover .trash-svg {
 }
 
 /* Pastilla orden en pasos 2–3 (derecha del encabezado) */
+/* Fila de pasos + pastilla (pastilla FUERA del stepper de 1.875em) */
+#alproStepperRow {
+  position: relative;
+  width: 100%;
+  min-height: 2.1em;
+  margin: 6px auto 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#alproStepperRow .stepper-container {
+  margin: 0 auto !important;
+}
 #alproOrdenPill {
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 20;
+  z-index: 30;
   display: none;
   align-items: center;
-  gap: 5px;
-  max-width: min(42%, 220px);
-  padding: 3px 11px 3px 10px;
+  gap: 6px;
+  height: 28px;
+  max-width: 220px;
+  padding: 0 12px;
   border-radius: 999px;
   font-size: 0.67rem;
   font-weight: 700;
@@ -252,13 +266,23 @@ button.delete-button-art:hover .trash-svg {
   background: color-mix(in srgb, var(--primary, #1e3a8a) 10%, var(--bg-card, #fff));
   border: 1px solid color-mix(in srgb, var(--primary, #1e3a8a) 28%, transparent);
   box-shadow: none;
-  line-height: 1.25;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
   outline: none !important;
-  transition: opacity 0.3s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition:
+    opacity 0.3s ease,
+    max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.3s ease,
+    background 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.35s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -275,38 +299,147 @@ button.delete-button-art:hover .trash-svg {
 #alproOrdenPill .op-label {
   color: color-mix(in srgb, var(--primary, #1e3a8a) 55%, #64748b);
   font-weight: 600;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  opacity: 1;
+  transition: opacity 0.32s ease, color 0.35s ease;
+}
+#alproOrdenPill .op-label.op-label-swap {
+  opacity: 0;
 }
 #alproOrdenPill .op-num {
   color: var(--primary, #1e3a8a);
   font-weight: 800;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 140px;
+  max-width: 110px;
   font-variant-numeric: tabular-nums;
+  opacity: 1;
+  transition: opacity 0.28s ease, color 0.4s ease;
+}
+/* Slot del valor: crece con el texto, no baja del ancho original mientras se edita */
+#alproOrdenPill .op-value-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 4.2em;
+  height: 20px;
+  flex-shrink: 0;
+  transition: min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #alproOrdenPill.op-editing {
   cursor: default;
-  padding: 2px 8px;
-  gap: 4px;
+  max-width: 280px;
+  padding: 0 12px;
+  gap: 7px;
+  pointer-events: auto;
+  box-shadow: 0 3px 12px -2px color-mix(in srgb, var(--primary, #1e3a8a) 18%, transparent);
 }
-#alproOrdenPill.op-editing .op-label {
-  display: none;
+#alproOrdenPill.op-editing .op-num {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
-#alproOrdenPill.op-editing input#alproOrdenPillEdit {
-  width: 108px;
-  max-width: 38vw;
-  padding: 2px 6px;
-  font-size: 0.72rem;
+#alproOrdenPill input#alproOrdenPillEdit {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  min-width: 100%;
+  max-width: none;
+  height: 18px;
+  padding: 0 5px;
+  margin: 0;
+  border: 1px solid transparent;
+  opacity: 0;
+  font-size: 0.68rem;
   font-weight: 700;
-  border: 1px solid color-mix(in srgb, var(--primary, #1e3a8a) 45%, transparent);
-  border-radius: 6px;
+  border-radius: 5px;
   background: var(--input-bg, #fff);
   color: var(--text-main, #1e293b);
   outline: none;
   box-shadow: none;
+  box-sizing: border-box;
+  text-transform: uppercase;
+  transition: opacity 0.28s ease, border-color 0.25s ease;
+}
+#alproOrdenPill.op-editing.op-input-on input#alproOrdenPillEdit {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--primary, #1e3a8a) 40%, transparent);
+}
+#alproOrdenPill.op-closing input#alproOrdenPillEdit {
+  opacity: 0 !important;
+  border-color: transparent !important;
+}
+/* Confirmación: un solo shake equilibrado L↔R + verde unificado */
+@keyframes alproPillOkCelebrate {
+  0% {
+    transform: translateY(-50%) translateX(0);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+    background: color-mix(in srgb, #16a34a 18%, var(--bg-card, #fff));
+    border-color: #16a34a;
+    color: #166534;
+  }
+  10% { transform: translateY(-50%) translateX(-3px); }
+  20% { transform: translateY(-50%) translateX(3px); }
+  30% { transform: translateY(-50%) translateX(-2px); }
+  40% { transform: translateY(-50%) translateX(2px); }
+  50% {
+    transform: translateY(-50%) translateX(0);
+    box-shadow: 0 0 0 9px rgba(22, 163, 74, 0);
+    background: color-mix(in srgb, #16a34a 14%, var(--bg-card, #fff));
+    border-color: #22c55e;
+    color: #166534;
+  }
+  75% {
+    background: color-mix(in srgb, #16a34a 8%, var(--bg-card, #fff));
+    border-color: color-mix(in srgb, #16a34a 45%, var(--primary, #1e3a8a));
+    color: color-mix(in srgb, #166534 45%, var(--primary, #1e3a8a));
+  }
+  100% {
+    transform: translateY(-50%) translateX(0);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+    background: color-mix(in srgb, var(--primary, #1e3a8a) 10%, var(--bg-card, #fff));
+    border-color: color-mix(in srgb, var(--primary, #1e3a8a) 28%, transparent);
+    color: var(--primary, #1e3a8a);
+  }
+}
+#alproOrdenPill.op-ok {
+  animation: alproPillOkCelebrate 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 40;
+}
+#alproOrdenPill.op-ok .op-num,
+#alproOrdenPill.op-ok .op-label {
+  color: inherit;
+  transition: none;
+}
+.alpro-pill-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  background: #22c55e;
+  opacity: 0.95;
+  animation: alproPillSpark 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.alpro-pill-spark.spark-star {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+@keyframes alproPillSpark {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  18% { opacity: 1; transform: translate(calc(var(--sx) * 0.25), calc(var(--sy) * 0.2)) scale(1.15); }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0.15); opacity: 0; }
 }
 [data-theme="dark"] #alproOrdenPill {
   background: color-mix(in srgb, var(--primary, #3b82f6) 18%, var(--bg-card, #1e293b));
@@ -318,6 +451,7 @@ button.delete-button-art:hover .trash-svg {
 [data-theme="dark"] #alproOrdenPill .op-num {
   color: color-mix(in srgb, var(--primary, #3b82f6) 85%, #fff);
 }
+/* op-ok: colores solo por keyframes (sin overrides que corten el fade) */
 
 
 
@@ -6986,11 +7120,8 @@ tbody.animar-entrada {
 
         </div>
 
+       <div id="alproStepperRow">
        <div id="indicadorPasos" class="stepper-container" style="display: none;" data-paso="1">
-            <div id="alproOrdenPill" title="Clic para editar el N° de orden" role="button" onclick="if(window.alproOrdenPillIniciarEdicion)alproOrdenPillIniciarEdicion(event);">
-              <span class="op-label">Orden</span>
-              <span class="op-num" id="alproOrdenPillNum">—</span>
-            </div>
             <!-- From Uiverse.io by njesenberger - https://uiverse.io/njesenberger/friendly-otter-40 (adaptado a 3 nodos) -->
             <div class="stepper-3-wrap" aria-hidden="true">
               <svg class="stepper-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 142">
@@ -7021,6 +7152,13 @@ tbody.animar-entrada {
             <div id="line1" class="step-line" aria-hidden="true"></div>
             <div id="line2" class="step-line" aria-hidden="true"></div>
         </div>
+            <div id="alproOrdenPill" title="Clic para editar el N° de orden" role="button" onclick="if(window.alproOrdenPillIniciarEdicion)alproOrdenPillIniciarEdicion(event);">
+              <span class="op-label">O.C. en curso</span>
+              <span class="op-value-slot">
+                <span class="op-num" id="alproOrdenPillNum">—</span>
+              </span>
+            </div>
+        </div>
 
         <form id="formOrdenes" novalidate>
             
@@ -7034,7 +7172,7 @@ tbody.animar-entrada {
                           <button type="button" id="btnOrdenNo" class="alpro-orden-chip" onclick="alproSetModoOrden(false)">No tiene N°</button>
                         </div>
                       </div>
-                      <input type="text" id="orden" placeholder="Ej: 15646 o 446-2026" inputmode="text" autocomplete="off" required>
+                      <input type="text" id="orden" placeholder="Ej: 15646 o 446-2026" inputmode="text" autocomplete="off" required style="text-transform:uppercase">
                       <small id="hintOrdenSN" class="alpro-hint-sn" aria-live="polite" style="display:none;"></small>
                     </div>
                     <div><label>FECHA DE IMPRESIÓN:</label><input type="date" id="fecha" required></div>
@@ -18823,10 +18961,31 @@ function alproSetModoOrden(conNumero) {
   try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
 }
 window.alproSetModoOrden = alproSetModoOrden;
+(function alproOrdenMayusculas() {
+  function bind() {
+    var inp = document.getElementById('orden');
+    if (!inp || inp._alproMayus) return;
+    inp._alproMayus = true;
+    inp.style.textTransform = 'uppercase';
+    inp.addEventListener('input', function () {
+      var p = inp.selectionStart;
+      var u = String(inp.value || '').toUpperCase();
+      if (inp.value !== u) {
+        inp.value = u;
+        try { inp.setSelectionRange(p, p); } catch (e) {}
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
+
 window.alproEsCodigoSN = alproEsCodigoSN;
 window.alproGenerarCodigoSN = alproGenerarCodigoSN;
 
-// —— Pastilla “Orden N° …” en pasos 2 y 3 (editable) ——
+// —— Pastilla “Orden N° …” (fuera del stepper · editable · revalida Sheets) ——
+window.__alproPillValidacion = null; // { prev, nuevo, paso }
+
 function alproOrdenPillActualizar() {
   var pill = document.getElementById('alproOrdenPill');
   var numEl = document.getElementById('alproOrdenPillNum');
@@ -18850,26 +19009,180 @@ function alproOrdenPillActualizar() {
     }
   }
 }
+
+function alproOrdenPillConfettiOk() {
+  var pill = document.getElementById('alproOrdenPill');
+  if (!pill) return;
+  // Esperar a que el hamster termine de salir de escena
+  setTimeout(function () {
+    try {
+      pill.classList.remove('op-ok');
+      void pill.offsetWidth;
+      pill.classList.add('op-ok');
+      setTimeout(function () {
+        try { pill.classList.remove('op-ok'); } catch (e) {}
+      }, 2400);
+
+      var r = pill.getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      var cy = r.top + r.height / 2;
+      var colores = ['#22c55e', '#4ade80', '#86efac', '#16a34a', '#a3e635', '#bbf7d0', '#15803d'];
+      var total = 26;
+      for (var i = 0; i < total; i++) {
+        (function (idx) {
+          setTimeout(function () {
+            var s = document.createElement('div');
+            s.className = 'alpro-pill-spark' + (idx % 4 === 0 ? ' spark-star' : '');
+            s.style.left = (cx + (Math.random() * 10 - 5)) + 'px';
+            s.style.top = (cy + (Math.random() * 8 - 4)) + 'px';
+            s.style.background = colores[idx % colores.length];
+            s.style.width = (4 + Math.random() * 5) + 'px';
+            s.style.height = s.style.width;
+            var ang = (Math.PI * 2 * idx) / total + (Math.random() * 0.55);
+            var dist = 32 + Math.random() * 58;
+            s.style.setProperty('--sx', (Math.cos(ang) * dist) + 'px');
+            s.style.setProperty('--sy', (Math.sin(ang) * dist - 12 - Math.random() * 18) + 'px');
+            s.style.animationDelay = (Math.random() * 0.08) + 's';
+            document.body.appendChild(s);
+            setTimeout(function () { try { s.remove(); } catch (e2) {} }, 1300);
+          }, idx * 18);
+        })(i);
+      }
+    } catch (eC) {}
+  }, 480);
+}
+
+function alproOrdenPillMostrarModalExistente(data, numOrden) {
+  var lblOrden = document.getElementById('lblNumOrdenModal');
+  var txtVeces = document.getElementById('lblVecesModal');
+  var detalles = document.getElementById('detallesOrdenModal');
+  var modal = document.getElementById('modalOrdenExistente');
+  if (lblOrden) lblOrden.innerText = '#' + (data.orden || numOrden);
+  if (txtVeces) {
+    txtVeces.innerHTML = (data.totalVeces && data.totalVeces > 1)
+      ? ' <span style="color: #d97706; font-weight: 700;">(' + data.totalVeces + ' veces)</span>'
+      : '';
+  }
+  if (detalles) {
+    var htmlDetalles =
+      '<strong>📂 Mes:</strong> ' + (data.nombreHoja || 'N/A') + '<br>' +
+      '<strong>📅 Fecha:</strong> ' + (data.fecha || 'N/A') + '<br>' +
+      '<strong>🏢 Institución:</strong> ' + (data.inst || 'N/A') + '<br>' +
+      '<strong>👤 Recibió:</strong> ' + (data.pers || 'N/A') + '<br>' +
+      '<strong>📋 Responsable:</strong> ' + (data.responsable || 'N/A');
+    if (data.totalVeces && data.totalVeces > 1 && data.historialFechas) {
+      htmlDetalles +=
+        '<hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 10px 0;">' +
+        '<strong>🕒 Registros encontrados:</strong><br>' +
+        '<span style="font-size: 0.78rem; color: #475569; display: inline-block; margin-top: 3px;">' +
+        data.historialFechas + '</span>';
+    }
+    detalles.innerHTML = htmlDetalles;
+  }
+  if (modal) {
+    document.body.appendChild(modal);
+    modal.style.setProperty('display', 'flex', 'important');
+  }
+}
+
+async function alproOrdenPillRevalidarSheets(prevOrden, nuevo) {
+  mostrarCargandoHamster();
+  try {
+    var url = (typeof URL_SCRIPT !== 'undefined' ? URL_SCRIPT : '') +
+      '?validarOrden=' + encodeURIComponent(nuevo);
+    var response = await fetch(url, { redirect: 'follow' });
+    var textData = await response.text();
+    var data = null;
+    try {
+      data = JSON.parse(textData);
+    } catch (e) {
+      var jsonMatch = textData.match(/\{[\s\S]*\}/);
+      data = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+    }
+    ocultarCargandoHamster();
+    if (data && (data.existe === true || data.existe === 'true')) {
+      window.__alproPillValidacion = {
+        prev: prevOrden,
+        nuevo: nuevo,
+        paso: (typeof pasoActual === 'number') ? pasoActual : 2
+      };
+      alproOrdenPillMostrarModalExistente(data, nuevo);
+      return;
+    }
+    // N° libre → confirmación visual
+    alproOrdenPillConfettiOk();
+  } catch (err) {
+    ocultarCargandoHamster();
+    // Sin red: igual dejamos el número nuevo (ya escrito en el input)
+    try {
+      if (typeof alproAlert === 'function') {
+        alproAlert('No se pudo verificar en Sheets. El N° quedó guardado localmente; revisá conexión.');
+      }
+    } catch (eA) {}
+  }
+}
+
+function alproOrdenPillSetLabel(texto, conFade) {
+  var pill = document.getElementById('alproOrdenPill');
+  var labelEl = pill ? pill.querySelector('.op-label') : null;
+  if (!labelEl) return;
+  if (!conFade) {
+    labelEl.textContent = texto;
+    labelEl.classList.remove('op-label-swap');
+    return;
+  }
+  labelEl.classList.add('op-label-swap');
+  setTimeout(function () {
+    labelEl.textContent = texto;
+    labelEl.classList.remove('op-label-swap');
+  }, 280);
+}
+
 function alproOrdenPillIniciarEdicion(ev) {
   if (ev) {
     try { ev.preventDefault(); ev.stopPropagation(); } catch (eS) {}
   }
   var pill = document.getElementById('alproOrdenPill');
   var numEl = document.getElementById('alproOrdenPillNum');
+  var labelEl = pill ? pill.querySelector('.op-label') : null;
   var inpOrden = document.getElementById('orden');
   if (!pill || !numEl) return;
-  if (pill.classList.contains('op-editing')) return;
+  if (pill.classList.contains('op-editing') || pill.classList.contains('op-closing')) return;
   if (!pill.classList.contains('op-visible')) return;
 
   var actual = inpOrden ? String(inpOrden.value || '').trim() : String(numEl.textContent || '').trim();
   if (actual === '—') actual = '';
+  var prevOrden = actual;
 
-  // limpiar input previo por si quedó colgado
   var prev = document.getElementById('alproOrdenPillEdit');
   if (prev) try { prev.remove(); } catch (eP) {}
 
-  pill.classList.add('op-editing');
-  numEl.style.display = 'none';
+  var slot = pill.querySelector('.op-value-slot') || pill;
+  // Ancho base = número actual; mientras editas no baja de este valor
+  var baseMinW = 48;
+  try {
+    baseMinW = Math.max(numEl.offsetWidth || 0, 48);
+    slot.style.minWidth = baseMinW + 'px';
+  } catch (eW) {}
+
+  function medirTextoAncho(txt) {
+    try {
+      var probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:0.68rem;font-weight:800;font-family:inherit;padding:0 6px;';
+      probe.textContent = txt || '0';
+      document.body.appendChild(probe);
+      var w = probe.offsetWidth;
+      probe.remove();
+      return Math.max(w, 40);
+    } catch (e) {
+      return Math.max(40, (String(txt || '').length) * 9);
+    }
+  }
+  function ajustarSlotATexto(txt, permitirEncoger) {
+    var need = medirTextoAncho(txt);
+    var w = permitirEncoger ? need : Math.max(baseMinW, need);
+    try { slot.style.minWidth = w + 'px'; } catch (eA) {}
+  }
 
   var input = document.createElement('input');
   input.type = 'text';
@@ -18878,21 +19191,67 @@ function alproOrdenPillIniciarEdicion(ev) {
   input.maxLength = 40;
   input.setAttribute('aria-label', 'Editar número de orden');
   input.autocomplete = 'off';
+  input.style.textTransform = 'uppercase';
+  input.addEventListener('input', function () {
+    var p = input.selectionStart;
+    var u = String(input.value || '').toUpperCase();
+    if (input.value !== u) {
+      input.value = u;
+      try { input.setSelectionRange(p, p); } catch (e) {}
+    }
+    // Crece si escribes más; no se encoge bajo el número original
+    ajustarSlotATexto(input.value, false);
+  });
+  slot.appendChild(input);
+  void pill.offsetWidth;
+  ajustarSlotATexto(actual, false);
+
+  // Label → "Editando O.C." y fade del número / input (mismo slot)
+  pill.classList.add('op-editing');
+  alproOrdenPillSetLabel('Editando O.C.', true);
+  setTimeout(function () {
+    pill.classList.add('op-input-on');
+  }, 120);
 
   var committed = false;
-  function terminarUI(nuevoTxt) {
-    try { input.remove(); } catch (e0) {}
-    numEl.style.display = '';
-    if (nuevoTxt) numEl.textContent = nuevoTxt;
-    pill.classList.remove('op-editing');
-    alproOrdenPillActualizar();
+
+  function restaurarLabelDefault() {
+    alproOrdenPillSetLabel('O.C. en curso', true);
   }
+
+  function cerrarConAnimacion(nuevoTxt, luego, delaySheets) {
+    // Input se desvanece; número nuevo; si es más corto, el slot se encoge con suavidad
+    pill.classList.remove('op-input-on');
+    pill.classList.add('op-closing');
+    if (nuevoTxt != null && nuevoTxt !== '') {
+      numEl.textContent = String(nuevoTxt).toUpperCase();
+      ajustarSlotATexto(nuevoTxt, true);
+    } else {
+      ajustarSlotATexto(prevOrden, true);
+    }
+    setTimeout(function () {
+      try { input.remove(); } catch (e0) {}
+      pill.classList.remove('op-editing', 'op-closing', 'op-input-on');
+      restaurarLabelDefault();
+      alproOrdenPillActualizar();
+      // Liberar minWidth después del encoje visual
+      setTimeout(function () {
+        try { slot.style.minWidth = ''; } catch (eS) {}
+      }, 320);
+      var wait = (typeof delaySheets === 'number') ? delaySheets : 0;
+      if (typeof luego === 'function') {
+        if (wait > 0) setTimeout(luego, wait);
+        else luego();
+      }
+    }, 300);
+  }
+
   function commit() {
     if (committed) return;
     committed = true;
-    var nuevo = String(input.value || '').replace(/\s+/g, '').trim();
+    var nuevo = String(input.value || '').replace(/\s+/g, '').trim().toUpperCase();
     if (!nuevo) {
-      terminarUI(null);
+      cerrarConAnimacion(null, null, 0);
       return;
     }
     var esSN = (typeof alproEsCodigoSN === 'function' && alproEsCodigoSN(nuevo));
@@ -18906,12 +19265,19 @@ function alproOrdenPillIniciarEdicion(ev) {
         return;
       }
     }
+    if (String(nuevo).toUpperCase() === String(prevOrden).toUpperCase()) {
+      cerrarConAnimacion(prevOrden, null, 0);
+      return;
+    }
     if (inpOrden) {
       inpOrden.value = nuevo;
       try { inpOrden.dispatchEvent(new Event('input', { bubbles: true })); } catch (e1) {}
       try { inpOrden.dispatchEvent(new Event('change', { bubbles: true })); } catch (e2) {}
     }
-    terminarUI(nuevo);
+    // Cierra UI (~0.3s) + pausa corta (~0.7s) → hamster (no tapa el asentamiento)
+    cerrarConAnimacion(nuevo, function () {
+      alproOrdenPillRevalidarSheets(prevOrden, nuevo);
+    }, 700);
   }
 
   input.addEventListener('keydown', function (e) {
@@ -18919,21 +19285,16 @@ function alproOrdenPillIniciarEdicion(ev) {
     if (e.key === 'Escape') {
       e.preventDefault();
       committed = true;
-      terminarUI(null);
+      cerrarConAnimacion(null, null, 0);
     }
   });
-  // blur con delay: evita cerrar al mismo clic que abre
   input.addEventListener('blur', function () {
-    setTimeout(function () { commit(); }, 150);
+    setTimeout(function () { commit(); }, 180);
   });
 
-  pill.appendChild(input);
-  // focus en el siguiente frame para que el clic actual no lo robe
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () {
-      try { input.focus(); input.select(); } catch (eF) {}
-    });
-  });
+  setTimeout(function () {
+    try { input.focus(); input.select(); } catch (eF) {}
+  }, 480);
 }
 window.alproOrdenPillIniciarEdicion = alproOrdenPillIniciarEdicion;
 window.alproOrdenPillActualizar = alproOrdenPillActualizar;
@@ -18943,7 +19304,6 @@ window.alproOrdenPillActualizar = alproOrdenPillActualizar;
     var pill = document.getElementById('alproOrdenPill');
     if (!pill || pill._alproBound) return;
     pill._alproBound = true;
-    // mousedown: más fiable que click (no compite con focus outline)
     pill.addEventListener('mousedown', function (ev) {
       if (ev.button !== 0) return;
       if (pill.classList.contains('op-editing')) return;
@@ -18956,7 +19316,6 @@ window.alproOrdenPillActualizar = alproOrdenPillActualizar;
   } else {
     bind();
   }
-  // re-bind por si el DOM se movió
   setTimeout(bind, 800);
   document.addEventListener('alpro:paso', function () {
     try { alproOrdenPillActualizar(); } catch (e) {}
@@ -18998,7 +19357,7 @@ async function validarYPasarAlPaso2() {
 
   // Normalizar; la existencia SOLO se confirma en Sheets (local puede estar desfasado)
   try {
-    var _norm = String(numOrden).replace(/\s+/g, '');
+    var _norm = String(numOrden).replace(/\s+/g, '').toUpperCase();
     if (_norm !== numOrden && inputOrden) inputOrden.value = _norm;
     numOrden = _norm || numOrden;
   } catch (eN) {}
@@ -19089,6 +19448,40 @@ async function validarYPasarAlPaso2() {
 // 4. FUNCIONES DEL MODAL
 function cerrarModalAdvertencia(callback) {
   const modal = document.getElementById('modalOrdenExistente');
+  // Pastilla: "Volver" → restaurar N° anterior y ir a paso 1
+  var pillCtx = window.__alproPillValidacion;
+  if (pillCtx && !callback) {
+    window.__alproPillValidacion = null;
+    try {
+      var inp = document.getElementById('orden');
+      if (inp && pillCtx.prev != null) inp.value = pillCtx.prev;
+    } catch (eR) {}
+    try { if (typeof alproOrdenPillActualizar === 'function') alproOrdenPillActualizar(); } catch (eP) {}
+    if (modal) {
+      const tarjeta = modal.querySelector('div');
+      if (tarjeta) {
+        tarjeta.style.transition = "transform 0.2s ease, opacity 0.2s ease";
+        tarjeta.style.transform = "scale(0.85)";
+        tarjeta.style.opacity = "0";
+      }
+      modal.style.transition = "opacity 0.2s ease";
+      modal.style.opacity = "0";
+      setTimeout(function () {
+        modal.style.setProperty('display', 'none', 'important');
+        if (tarjeta) {
+          tarjeta.style.transform = "";
+          tarjeta.style.opacity = "";
+          tarjeta.style.transition = "";
+        }
+        modal.style.opacity = "";
+        modal.style.transition = "";
+        try { if (typeof cambiarPaso === 'function') cambiarPaso(1); } catch (eC) {}
+      }, 200);
+    } else {
+      try { if (typeof cambiarPaso === 'function') cambiarPaso(1); } catch (eC2) {}
+    }
+    return;
+  }
   if (modal) {
     const tarjeta = modal.querySelector('div');
     if (tarjeta) {
@@ -19114,6 +19507,15 @@ function cerrarModalAdvertencia(callback) {
 }
 
 function continuarAPaso2() {
+  // Pastilla: "Continuar" → quedar en el mismo paso con el N° nuevo
+  var pillCtx = window.__alproPillValidacion;
+  if (pillCtx) {
+    window.__alproPillValidacion = null;
+    cerrarModalAdvertencia(function () {
+      try { if (typeof alproOrdenPillActualizar === 'function') alproOrdenPillActualizar(); } catch (e) {}
+    });
+    return;
+  }
   cerrarModalAdvertencia(() => cambiarPaso(2));
 }
 
