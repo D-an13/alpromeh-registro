@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-20d';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-22c';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,6 +295,155 @@ button.delete-button-art:hover .trash-svg {
   display: inline-flex;
   opacity: 1;
   pointer-events: auto;
+}
+/* Código interno: misma estética; feedback solo al intentar editar */
+#alproOrdenPill.op-locked {
+  cursor: default;
+}
+@keyframes alproPillNoEdit {
+  0% {
+    transform: translateY(-50%) translateX(0);
+    border-color: color-mix(in srgb, var(--primary, #1e3a8a) 28%, transparent);
+    background: color-mix(in srgb, var(--primary, #1e3a8a) 10%, var(--bg-card, #fff));
+    color: var(--primary, #1e3a8a);
+  }
+  18% {
+    transform: translateY(-50%) translateX(-2.5px);
+    border-color: color-mix(in srgb, #e11d48 42%, transparent);
+    background: color-mix(in srgb, #e11d48 8%, var(--bg-card, #fff));
+    color: #9f1239;
+  }
+  36% {
+    transform: translateY(-50%) translateX(2.5px);
+    border-color: color-mix(in srgb, #e11d48 38%, transparent);
+    background: color-mix(in srgb, #e11d48 7%, var(--bg-card, #fff));
+    color: #9f1239;
+  }
+  54% {
+    transform: translateY(-50%) translateX(-1.5px);
+    border-color: color-mix(in srgb, #e11d48 30%, transparent);
+    background: color-mix(in srgb, #e11d48 5%, var(--bg-card, #fff));
+    color: color-mix(in srgb, #9f1239 65%, var(--primary, #1e3a8a));
+  }
+  72% {
+    transform: translateY(-50%) translateX(1.5px);
+    border-color: color-mix(in srgb, #e11d48 18%, transparent);
+    background: color-mix(in srgb, #e11d48 3%, var(--bg-card, #fff));
+    color: color-mix(in srgb, #9f1239 35%, var(--primary, #1e3a8a));
+  }
+  100% {
+    transform: translateY(-50%) translateX(0);
+    border-color: color-mix(in srgb, var(--primary, #1e3a8a) 28%, transparent);
+    background: color-mix(in srgb, var(--primary, #1e3a8a) 10%, var(--bg-card, #fff));
+    color: var(--primary, #1e3a8a);
+  }
+}
+#alproOrdenPill.op-no-edit {
+  animation: alproPillNoEdit 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Label + número heredan color del keyframe → todo junto */
+#alproOrdenPill.op-no-edit .op-label,
+#alproOrdenPill.op-no-edit .op-num {
+  color: inherit !important;
+  transition: none !important;
+}
+
+/* Offline badge + historial */
+#alproOfflineBadge {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 9998;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #9f1239;
+  background: color-mix(in srgb, #e11d48 10%, #fff);
+  border: 1px solid color-mix(in srgb, #e11d48 32%, transparent);
+  box-shadow: 0 4px 14px -4px rgba(159, 18, 57, 0.25);
+  cursor: pointer;
+  user-select: none;
+}
+#alproOfflineBadge.is-on { display: inline-flex; }
+#alproOfflineBadge .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #e11d48;
+  box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45);
+  animation: alproOfflinePulse 1.6s ease-out infinite;
+}
+@keyframes alproOfflinePulse {
+  0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+}
+#alproOfflineHist {
+  position: fixed;
+  top: 52px;
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(420px, 70vh);
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  background: var(--bg-card, #fff);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+#alproOfflineBadge.is-sync {
+  color: #1d4ed8;
+  background: color-mix(in srgb, #2563eb 10%, #fff);
+  border-color: color-mix(in srgb, #2563eb 32%, transparent);
+  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.25);
+}
+#alproOfflineBadge.is-sync .dot {
+  background: #2563eb;
+  box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+  animation: alproOfflinePulseBlue 1.6s ease-out infinite;
+}
+@keyframes alproOfflinePulseBlue {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+#alproOfflineHist.is-open { display: flex; }
+#alproOfflineHist .oh-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; border-bottom: 1px solid #e2e8f0;
+  font-size: 0.78rem; font-weight: 800; color: #0f172a;
+}
+#alproOfflineHist .oh-list {
+  overflow-y: auto; padding: 8px; flex: 1;
+}
+#alproOfflineHist .oh-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 10px; border-radius: 10px;
+  font-size: 0.75rem; color: #334155;
+  background: #f8fafc; margin-bottom: 6px;
+}
+#alproOfflineHist .oh-item.done { background: color-mix(in srgb, #16a34a 8%, #f8fafc); }
+#alproOfflineHist .oh-check {
+  width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;
+  border-radius: 50%; border: 2px solid #cbd5e1;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.35s ease;
+}
+#alproOfflineHist .oh-item.done .oh-check {
+  border-color: #16a34a; background: #16a34a; color: #fff;
+}
+#alproOfflineHist .oh-check svg { width: 11px; height: 11px; opacity: 0; }
+#alproOfflineHist .oh-item.done .oh-check svg { opacity: 1; }
+#alproOfflineHist .oh-meta { color: #64748b; font-size: 0.68rem; margin-top: 2px; }
+#alproOfflineHist .oh-empty {
+  padding: 22px 14px; text-align: center; color: #94a3b8; font-size: 0.78rem;
 }
 #alproOrdenPill .op-label {
   color: color-mix(in srgb, var(--primary, #1e3a8a) 55%, #64748b);
@@ -7267,11 +7416,12 @@ tbody.animar-entrada {
         <div id="sugerenciasProducto" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); z-index: 1000; max-height: 180px; overflow-y: auto;"></div>
     </div>
     
-    <div style="display: flex; align-items: center; background: white; border: 1px solid #ccc; border-radius: 4px; padding: 0 6px; box-sizing: border-box;">
-        <span style="font-weight: bold; color: #64748b; font-size: 0.85rem; margin-right: 4px; user-select: none;">Q</span>
-        <input type="text" id="addPrecio" placeholder="Precio Unit." 
-               oninput="let val = this.value.replace(/[^0-9.]/g, ''); let parts = val.split('.'); if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join(''); parts = val.split('.'); if (parts[1] && parts[1].length > 2) parts[1] = parts[1].slice(0, 2); if (parts[0]) parts[0] = Number(parts[0]).toLocaleString('en-US'); this.value = parts.join('.');" 
-               style="flex: 1; border: none; padding: 6px 0; font-size: 0.85rem; outline: none; width: 100%; box-sizing: border-box;">
+    <div class="alpro-precio-wrap" style="display: flex; align-items: center; background: white; border: 1px solid #ccc; border-radius: 4px; padding: 0 6px; box-sizing: border-box;">
+        <span class="alpro-q-mark" title="Quetzales" style="font-weight: 800; color: #0f766e; font-size: 0.88rem; margin-right: 5px; user-select: none; letter-spacing: 0.02em;">Q</span>
+        <input type="text" id="addPrecio" placeholder="0.00" inputmode="decimal" autocomplete="off"
+               oninput="if(window.alproFormatearPrecioInput)alproFormatearPrecioInput(this)"
+               onblur="if(window.alproFormatearPrecioBlur)alproFormatearPrecioBlur(this)"
+               style="flex: 1; border: none; padding: 6px 0; font-size: 0.85rem; outline: none; width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums;">
     </div>
 
     <button type="button" onclick="agregarArticuloATabla()" style="background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; height: 100%;">＋</button>
@@ -7467,6 +7617,19 @@ tbody.animar-entrada {
     </div>
 </div>
 
+
+<div id="alproOfflineBadge" title="Ver movimientos offline" onclick="if(window.alproOfflineHistToggle)alproOfflineHistToggle()">
+  <span class="dot"></span>
+  <span>Sistema offline</span>
+</div>
+<div id="alproOfflineHist" aria-live="polite">
+  <div class="oh-head">
+    <span>Movimientos offline</span>
+    <button type="button" onclick="if(window.alproOfflineHistToggle)alproOfflineHistToggle(false)" style="border:none;background:transparent;cursor:pointer;font-size:1rem;color:#64748b;">✕</button>
+  </div>
+  <div class="oh-list" id="alproOfflineHistList"></div>
+</div>
+
 <div id="burbuja-chisme" class="burbuja-oculta">
     <span id="cerrar-chisme" onclick="cerrarChisme(event)">×</span>
     <div class="contenido-chisme" onclick="irATrivia()">
@@ -7498,17 +7661,80 @@ tbody.animar-entrada {
         let guardandoAhora = false;
         const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyyi9TtVH4EKKBDzRXPD0iHR0fBlnP59EtSEHrtY4jMkRz0z9nLVZlWIcIyD3UBlcf5/exec";
 
-        // 🛡️ Envío a Sheets: 1 POST por N° de orden (debounce), sin reenviar la misma cola 4 veces
+        // 🛡️ Envío a Sheets: 1 POST por N° de orden (debounce), cola offline persistente
         window.__alproPendientesNube = window.__alproPendientesNube || {};
         window.__alproSendTimers = window.__alproSendTimers || {};
+        function alproIsOnline() {
+            try {
+              // Si el badge offline está activo, confiar en eso (móvil a veces miente con onLine)
+              var badge = document.getElementById('alproOfflineBadge');
+              if (badge && badge.classList.contains('is-on') && !badge.classList.contains('is-sync')) return false;
+              return navigator.onLine !== false;
+            } catch (e) { return true; }
+        }
+        function alproOfflineQueueLoad() {
+            try {
+                var raw = localStorage.getItem('alpro_offline_queue');
+                var arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+        function alproOfflineQueueSave(arr) {
+            try { localStorage.setItem('alpro_offline_queue', JSON.stringify(arr || [])); } catch (e) {}
+        }
+        function alproOfflineDetectAction(item) {
+            try {
+              if (item && item._offlineAction) return item._offlineAction;
+              if (!item) return 'sync';
+              if (item.responsable === 'ANULADA' || item.ultimoMov === 'ANULADA') return 'anular';
+              if (item.ultimoMov === 'RECUPERADA') return 'recuperar';
+              if (item.despachado === true || item.despachado === 'SÍ' || item.despachado === 'SI') return 'despachar';
+              var mov = String(item.movimiento || item.ultimoMov || '');
+              if (/Ingreso\/Edición|Creado por/i.test(mov)) return 'ingreso';
+              if (/Responsable|→|->/i.test(mov)) return 'responsable';
+              return 'sync';
+            } catch (e) { return 'sync'; }
+        }
+        function alproOfflineQueueUpsert(item) {
+            if (!item || item.orden == null) return;
+            var key = String(item.orden).trim().toUpperCase();
+            var arr = alproOfflineQueueLoad().filter(function (x) {
+                return !(x && String(x.orden).trim().toUpperCase() === key && (x._offlineStatus === 'pending'));
+            });
+            // no borrar synced del historial reciente; solo reemplazar pending misma orden
+            var row = Object.assign({}, item, {
+                _offlineId: item._offlineId || ('off_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+                _offlineTs: Date.now(),
+                _offlineStatus: 'pending',
+                _offlineAction: alproOfflineDetectAction(item)
+            });
+            arr.unshift(row);
+            // tope cola
+            if (arr.length > 80) arr.length = 80;
+            alproOfflineQueueSave(arr);
+            try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (eB) {}
+            try { if (typeof alproOfflineHistRender === 'function') alproOfflineHistRender(); } catch (eR) {}
+            return row;
+        }
+        window.alproOfflineDetectAction = alproOfflineDetectAction;
+        window.alproOfflineQueueUpsert = alproOfflineQueueUpsert;
         function alproEnviarOrdenNube(item) {
             try {
                 if (!item || typeof URL_SCRIPT === 'undefined' || !URL_SCRIPT) return;
                 if (item.orden == null || String(item.orden).trim() === '') return;
                 item.miCambioReciente = item.miCambioReciente || Date.now();
                 var key = String(item.orden).trim().toUpperCase();
+                // Sin red: cola local sí o sí
+                if (!alproIsOnline()) {
+                    alproOfflineQueueUpsert(item);
+                    try {
+                        if (typeof showToast === 'function') {
+                            showToast('📡 Sin internet · OC. ' + key + ' quedó en cola offline', 'warning');
+                        }
+                    } catch (eT) {}
+                    return;
+                }
                 var body = JSON.stringify(item);
-                // Guardar SOLO la última versión de esta orden (no acumular Susan/Nata/Claudia)
                 window.__alproPendientesNube[key] = body;
                 if (window.__alproSendTimers[key]) {
                     clearTimeout(window.__alproSendTimers[key]);
@@ -7517,6 +7743,16 @@ tbody.animar-entrada {
                     try {
                         var payload = window.__alproPendientesNube[key];
                         if (!payload) return;
+                        // Si perdimos red en el debounce, a cola
+                        if (!alproIsOnline()) {
+                            try {
+                              var parsed = JSON.parse(payload);
+                              alproOfflineQueueUpsert(parsed);
+                            } catch (eQ) { alproOfflineQueueUpsert(item); }
+                            try { delete window.__alproPendientesNube[key]; } catch (eD0) {}
+                            try { delete window.__alproSendTimers[key]; } catch (eT0) {}
+                            return;
+                        }
                         var okBeacon = false;
                         try {
                             if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
@@ -7525,13 +7761,19 @@ tbody.animar-entrada {
                         } catch (eB) { okBeacon = false; }
                         if (!okBeacon) {
                             try {
-                                fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: payload, keepalive: true }).catch(function () {});
-                            } catch (eF) {}
+                                fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: payload, keepalive: true })
+                                  .catch(function () {
+                                    try { alproOfflineQueueUpsert(item); } catch (eQ2) {}
+                                  });
+                            } catch (eF) {
+                              try { alproOfflineQueueUpsert(item); } catch (eQ3) {}
+                            }
                         }
-                        // Ya salió: quitar de pendientes para que pagehide no la reenvíe
                         try { delete window.__alproPendientesNube[key]; } catch (eD) {}
                         try { delete window.__alproSendTimers[key]; } catch (eT) {}
-                    } catch (eSend) {}
+                    } catch (eSend) {
+                      try { alproOfflineQueueUpsert(item); } catch (eQ4) {}
+                    }
                 }, 450);
             } catch (e) {}
         }
@@ -9234,6 +9476,7 @@ window.onload = () => {
             alproEnsureUid(item);
             
             save();
+            try { item._offlineAction = 'anular'; } catch (eA) {}
             alproEnviarOrdenNube(item);
             
             renderTable(); 
@@ -9251,6 +9494,7 @@ window.onload = () => {
             item.miCambioReciente = Date.now();
             alproEnsureUid(item);
             save();
+            try { item._offlineAction = 'recuperar'; } catch (eA) {}
             alproEnviarOrdenNube(item);
             showToast("✅ Orden " + numOrden + " recuperada.");
         }
@@ -9288,12 +9532,15 @@ function ejecutarRenderTabla() {
         const prodNormal = String(item.producto != null ? item.producto : "").toLowerCase();
         const detallesJSON = String(item.detallesPedido != null ? item.detallesPedido : "").toLowerCase();
         const instSafe = String(item.inst != null ? item.inst : "").toLowerCase();
-        const ordenSafe = (item.orden != null ? String(item.orden) : "");
+        const ordenSafe = (item.orden != null ? String(item.orden) : "").toLowerCase();
+        const nogSafe = String(item.nog != null ? item.nog : "").toLowerCase();
 
-        const coincideBusqueda = ordenSafe.includes(busqueda) || 
+        const coincideBusqueda = !busqueda ||
+                                 ordenSafe.includes(busqueda) || 
                                  instSafe.includes(busqueda) ||
                                  prodNormal.includes(busqueda) || 
-                                 detallesJSON.includes(busqueda);
+                                 detallesJSON.includes(busqueda) ||
+                                 nogSafe.includes(busqueda);
                                  
         const fechaOrden = new Date(item.fecha + "T00:00:00");
         const diasTranscurridos = calcularDiasHabiles(fechaOrden, hoyMedianoche);
@@ -9743,13 +9990,21 @@ document.getElementById('formOrdenes').onsubmit = async function(e) {
 
     // === ENVIAMOS A GOOGLE SHEETS EN SEGUNDO PLANO (SIN AWAIT) ===
     // 🚀 Se ejecuta en el fondo. Si falla, el .catch interno lo maneja sin trabar nada.
+    try { payload._offlineAction = yaExiste ? 'ingreso' : 'ingreso'; } catch (eAct) {}
     alproEnviarOrdenNube(payload);
     
     // === FLUJO INSTANTÁNEO EN PRIMER PLANO ===
     try {
         // 🖨️ 1. MANDAMOS A IMPRIMIR DE INMEDIATO
         if (modoPedidoActivo) {
-            ejecutarImpresionPedidoFisico(payload);
+            try {
+              ejecutarImpresionPedidoFisico(payload);
+              if (typeof alproIsOnline === 'function' && !alproIsOnline()) {
+                try { if (typeof showToast === 'function') showToast('🖨️ Impresión local · la OC. queda en cola para Sheets', 'warning'); } catch (ePr) {}
+              }
+            } catch (ePrintOff) {
+              try { if (typeof showToast === 'function') showToast('⚠️ No se pudo abrir impresión: ' + (ePrintOff && ePrintOff.message ? ePrintOff.message : 'error'), true); } catch (e2) {}
+            }
         }
 
         if (typeof registrarRespaldoPedidoHistorial === "function") {
@@ -9925,6 +10180,7 @@ function toggle(orden) {
         item.hora = item.ultimaHora || item.hora;
     }
     item.miCambioReciente = Date.now();
+    try { item._offlineAction = marcando ? 'despachar' : 'sync'; } catch (eA) {}
     save();
     alproEnviarOrdenNube(item);
 }
@@ -9940,6 +10196,7 @@ function cambiarResp(orden, nuevo) {
     item.hora = horaActual;
     item.ultimaHora = horaActual; 
     item.miCambioReciente = Date.now();
+    try { item._offlineAction = 'responsable'; } catch (eA) {}
     // Re-render inmediato: el checkbox de Richard/Axel debe aparecer u ocultarse al toque
     // (antes solo cambiaba el color y el check salía hasta el sync ~3s o al refrescar)
     try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eS) {}
@@ -10277,7 +10534,7 @@ if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
   { icon: "⚠️", text: "Si no guarda, estoy casi seguro falta un campo." },
   { icon: "🔢", text: "Sin número de orden no avanzamos." },
   { icon: "✅", text: "¿Todo listo? Dale a guardar con confianza." },
-  { icon: "🔍", text: "El buscador te encuentra orden, institución o producto." },
+  { icon: "🔍", text: "El buscador te encuentra orden, institución, producto o NOG." },
   { icon: "👤", text: "El responsable lo cambias en el select de cada fila." },
   { icon: "📦", text: "Marca LISTO solo cuando ya salió de bodega, ¿ok?" },
   { icon: "🚫", text: "Clic derecho en la fila si hay que anular (con motivo)." },
@@ -18981,10 +19238,241 @@ window.alproSetModoOrden = alproSetModoOrden;
 })();
 
 window.alproEsCodigoSN = alproEsCodigoSN;
+
+// ===== Precio Q · offline =====
+function alproFormatearPrecioInput(el) {
+  if (!el) return;
+  var raw = String(el.value || '');
+  raw = raw.replace(/[^0-9.]/g, '');
+  var parts = raw.split('.');
+  if (parts.length > 2) {
+    raw = parts[0] + '.' + parts.slice(1).join('');
+    parts = raw.split('.');
+  }
+  // máximo 3 decimales
+  if (parts[1] != null && parts[1].length > 3) parts[1] = parts[1].slice(0, 3);
+  // ".14" en vivo → "0.14"
+  if (parts.length > 1 && (parts[0] === '' || parts[0] == null)) {
+    parts[0] = '0';
+  }
+  if (parts[0] !== '' && parts[0] != null) {
+    var n = String(parts[0]).replace(/^0+(?=\d)/, '');
+    if (n === '') n = '0';
+    var num = Number(n);
+    if (!isNaN(num)) parts[0] = num.toLocaleString('en-US');
+  }
+  el.value = parts.join('.');
+}
+function alproFormatearPrecioBlur(el) {
+  if (!el) return;
+  var v = String(el.value || '').trim();
+  if (!v) return;
+  // ".12" → "0.12"
+  if (v.charAt(0) === '.') v = '0' + v;
+  v = v.replace(/,/g, '');
+  var n = parseFloat(v);
+  if (isNaN(n) || n < 0) { el.value = ''; return; }
+  // hasta 3 decimales, sin ceros basura de más de 3
+  var s = n.toFixed(3).replace(/\.?0+$/, function (m) {
+    // keep at least 2 decimals for money feel if had decimals
+    return '';
+  });
+  // mejor: mostrar 2–3 según necesidad
+  var fixed = n.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 3
+  });
+  el.value = fixed;
+}
+window.alproFormatearPrecioInput = alproFormatearPrecioInput;
+window.alproFormatearPrecioBlur = alproFormatearPrecioBlur;
+
+function alproOfflineHistToggle(force) {
+  var panel = document.getElementById('alproOfflineHist');
+  if (!panel) return;
+  var open = (force === true) ? true : (force === false) ? false : !panel.classList.contains('is-open');
+  panel.classList.toggle('is-open', open);
+  if (open) alproOfflineHistRender();
+}
+window.alproOfflineHistToggle = alproOfflineHistToggle;
+
+function alproOfflineActionLabel(a) {
+  var m = {
+    ingreso: 'Ingreso / edición',
+    despachar: 'Marcada despachada',
+    responsable: 'Cambio de responsable',
+    anular: 'Anulación',
+    recuperar: 'Recuperada',
+    sync: 'Cambio pendiente'
+  };
+  return m[a] || m.sync;
+}
+
+function alproOfflinePendingCount() {
+  try {
+    return (alproOfflineQueueLoad() || []).filter(function (x) {
+      return x && x._offlineStatus !== 'synced';
+    }).length;
+  } catch (e) { return 0; }
+}
+
+function alproOfflineRefreshBadge() {
+  var badge = document.getElementById('alproOfflineBadge');
+  if (!badge) return;
+  var offline = (typeof alproIsOnline === 'function') ? !alproIsOnline() : false;
+  var pending = alproOfflinePendingCount();
+  var label = badge.querySelector('span:not(.dot)');
+  if (offline) {
+    badge.classList.add('is-on');
+    badge.classList.remove('is-sync');
+    if (label) label.textContent = pending ? ('Sistema offline · ' + pending) : 'Sistema offline';
+  } else if (pending > 0) {
+    badge.classList.add('is-on');
+    badge.classList.add('is-sync');
+    if (label) label.textContent = 'Sincronizando · ' + pending;
+  } else {
+    badge.classList.remove('is-on');
+    badge.classList.remove('is-sync');
+    if (label) label.textContent = 'Sistema offline';
+  }
+}
+window.alproOfflineRefreshBadge = alproOfflineRefreshBadge;
+
+function alproOfflineHistRender() {
+  var list = document.getElementById('alproOfflineHistList');
+  if (!list) return;
+  var arr = (typeof alproOfflineQueueLoad === 'function') ? alproOfflineQueueLoad() : [];
+  var done = window.__alproOfflineDone || [];
+  // pendientes primero, luego sincronizados recientes
+  var pending = arr.filter(function (x) { return x && x._offlineStatus !== 'synced'; });
+  var rows = pending.concat(done);
+  if (!rows.length) {
+    list.innerHTML = '<div class="oh-empty">No hay movimientos offline.</div>';
+    return;
+  }
+  var checkSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg>';
+  list.innerHTML = rows.map(function (r) {
+    var isDone = r._offlineStatus === 'synced';
+    var act = alproOfflineActionLabel(r._offlineAction || (typeof alproOfflineDetectAction === 'function' ? alproOfflineDetectAction(r) : 'sync'));
+    var st = isDone ? 'Listo en Sheets' : 'Pendiente de subir';
+    var when = '';
+    try {
+      var d = new Date(r._offlineTs || Date.now());
+      when = d.toLocaleString('es-GT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    } catch (e) {}
+    return '<div class="oh-item' + (isDone ? ' done' : '') + '">' +
+      '<div class="oh-check">' + checkSvg + '</div>' +
+      '<div><div><strong>Orden No. ' + String(r.orden || '—') + '</strong></div>' +
+      '<div class="oh-meta">' + act + ' · ' + st + (when ? ' · ' + when : '') + '</div></div></div>';
+  }).join('');
+}
+window.alproOfflineHistRender = alproOfflineHistRender;
+
+function alproOfflineSetUI(offline) {
+  alproOfflineRefreshBadge();
+  try {
+    if (offline && typeof showToast === 'function') {
+      if (!window.__alproOfflineToastShown) {
+        window.__alproOfflineToastShown = true;
+        showToast('📡 Sistema offline · podés seguir ingresando; se sincroniza al volver', 'warning');
+      }
+    } else if (!offline) {
+      window.__alproOfflineToastShown = false;
+    }
+  } catch (e) {}
+}
+
+async function alproOfflineFlushQueue() {
+  if (typeof alproIsOnline === 'function' && !alproIsOnline()) return;
+  var arr = alproOfflineQueueLoad();
+  if (!arr.length) return;
+  try {
+    if (typeof showToast === 'function') showToast('🌐 Estamos de nuevo en línea · sincronizando…');
+  } catch (e) {}
+  alproOfflineHistToggle(true);
+  window.__alproOfflineDone = window.__alproOfflineDone || [];
+  var left = [];
+  for (var i = 0; i < arr.length; i++) {
+    var item = arr[i];
+    if (!item) continue;
+    try {
+      // reusa envío normal (ya online)
+      if (typeof alproEnviarOrdenNube === 'function') {
+        // marcar temporalmente online path
+        var key = String(item.orden).trim().toUpperCase();
+        var body = JSON.stringify(item);
+        window.__alproPendientesNube = window.__alproPendientesNube || {};
+        window.__alproPendientesNube[key] = body;
+        var okBeacon = false;
+        try {
+          if (navigator.sendBeacon) {
+            okBeacon = navigator.sendBeacon(URL_SCRIPT, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+          }
+        } catch (eB) {}
+        if (!okBeacon) {
+          await fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }).catch(function () {});
+        }
+        try { delete window.__alproPendientesNube[key]; } catch (eD) {}
+      }
+      item._offlineStatus = 'synced';
+      window.__alproOfflineDone.unshift(item);
+      // cap done list
+      if (window.__alproOfflineDone.length > 12) window.__alproOfflineDone.length = 12;
+      alproOfflineHistRender();
+      // pequeña pausa visual entre checks
+      await new Promise(function (r) { setTimeout(r, 420); });
+    } catch (eItem) {
+      left.push(item);
+    }
+  }
+  alproOfflineQueueSave(left);
+  alproOfflineHistRender();
+  try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (eB) {}
+  try {
+    if (typeof showToast === 'function') {
+      showToast(left.length ? ('⚠️ Quedaron ' + left.length + ' pendientes') : '✅ Cola offline sincronizada');
+    }
+  } catch (e2) {}
+}
+window.alproOfflineFlushQueue = alproOfflineFlushQueue;
+
+(function alproOfflineBoot() {
+  function apply() {
+    var off = (typeof alproIsOnline === 'function') ? !alproIsOnline() : false;
+    alproOfflineSetUI(off);
+    if (!off) {
+      try { alproOfflineFlushQueue(); } catch (e) {}
+    } else {
+      try { alproOfflineHistRender(); } catch (e) {}
+    }
+  }
+  window.addEventListener('online', function () {
+    try {
+      if (typeof showToast === 'function') showToast('🌐 Estamos de nuevo en línea');
+    } catch (e) {}
+    try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (e2) {}
+    try { if (typeof alproOfflineHistToggle === 'function') alproOfflineHistToggle(true); } catch (e3) {}
+    setTimeout(function () { alproOfflineFlushQueue(); }, 400);
+  });
+  window.addEventListener('offline', function () {
+    alproOfflineSetUI(true);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+  else setTimeout(apply, 300);
+})();
+
 window.alproGenerarCodigoSN = alproGenerarCodigoSN;
 
 // —— Pastilla “Orden N° …” (fuera del stepper · editable · revalida Sheets) ——
 window.__alproPillValidacion = null; // { prev, nuevo, paso }
+
+function alproOrdenPillEsInterno(val) {
+  var v = String(val || '').trim();
+  if (!v) return false;
+  if (typeof alproEsCodigoSN === 'function' && alproEsCodigoSN(v)) return true;
+  if (window.__alproOrdenConNumero === false) return true;
+  return false;
+}
 
 function alproOrdenPillActualizar() {
   var pill = document.getElementById('alproOrdenPill');
@@ -18999,12 +19487,23 @@ function alproOrdenPillActualizar() {
       numEl.style.display = '';
     }
     pill.classList.add('op-visible');
+    // SN / sin N° real → no editable (misma estética; feedback solo al clic)
+    if (alproOrdenPillEsInterno(val)) {
+      pill.classList.add('op-locked');
+      pill.setAttribute('title', 'Código interno · no se puede editar');
+      pill.style.cursor = 'default';
+    } else {
+      pill.classList.remove('op-locked');
+      pill.setAttribute('title', 'Clic para editar el N° de orden');
+      pill.style.cursor = 'pointer';
+    }
   } else {
     pill.classList.remove('op-visible');
+    pill.classList.remove('op-locked');
     if (pill.classList.contains('op-editing')) {
       var oldIn = document.getElementById('alproOrdenPillEdit');
       if (oldIn) try { oldIn.remove(); } catch (eR) {}
-      pill.classList.remove('op-editing');
+      pill.classList.remove('op-editing', 'op-input-on', 'op-closing');
       numEl.style.display = '';
     }
   }
@@ -19152,6 +19651,18 @@ function alproOrdenPillIniciarEdicion(ev) {
 
   var actual = inpOrden ? String(inpOrden.value || '').trim() : String(numEl.textContent || '').trim();
   if (actual === '—') actual = '';
+  // Código interno (No tiene N°) → no editable: shake + destello rojo breve
+  if (pill.classList.contains('op-locked') || alproOrdenPillEsInterno(actual)) {
+    try {
+      pill.classList.remove('op-no-edit');
+      void pill.offsetWidth;
+      pill.classList.add('op-no-edit');
+      setTimeout(function () {
+        try { pill.classList.remove('op-no-edit'); } catch (eN) {}
+      }, 520);
+    } catch (eL) {}
+    return;
+  }
   var prevOrden = actual;
 
   var prev = document.getElementById('alproOrdenPillEdit');
@@ -19361,6 +19872,30 @@ async function validarYPasarAlPaso2() {
     if (_norm !== numOrden && inputOrden) inputOrden.value = _norm;
     numOrden = _norm || numOrden;
   } catch (eN) {}
+
+  // Offline: no se puede consultar Sheets → avisar y continuar (solo chequeo local)
+  if (typeof alproIsOnline === 'function' && !alproIsOnline()) {
+    try {
+      var localHit = (Array.isArray(datosLocales) ? datosLocales : []).some(function (d) {
+        return d && String(d.orden).trim().toUpperCase() === String(numOrden).trim().toUpperCase();
+      });
+      if (btnSiguiente) {
+        btnSiguiente.disabled = false;
+        btnSiguiente.innerHTML = textoOriginal;
+      }
+      if (localHit) {
+        if (typeof showToast === 'function') showToast('📡 Offline · esta OC. ya está en tu lista local', 'warning');
+        // mostrar modal mínimo vía flujo normal no disponible; igual dejar pasar con aviso
+      } else {
+        if (typeof showToast === 'function') showToast('📡 Offline · no se pudo verificar en Sheets; seguí con cuidado', 'warning');
+      }
+      cambiarPaso(2);
+      try { if (typeof alproOrdenPillActualizar === 'function') alproOrdenPillActualizar(); } catch (eP) {}
+    } catch (eOff) {
+      cambiarPaso(2);
+    }
+    return;
+  }
 
   mostrarCargandoHamster();
 
