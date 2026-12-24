@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALPROMEH - REGISTRO ORDENES</title>
-    <script>window.ALPRO_APP_BUILD='2026-12-22c';</script>
+    <script>window.ALPRO_APP_BUILD='2026-12-23c';</script>
     <!-- Fuentes comprables (UI + impresión). display=swap para no bloquear render -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,8 +368,32 @@ button.delete-button-art:hover .trash-svg {
   box-shadow: 0 4px 14px -4px rgba(159, 18, 57, 0.25);
   cursor: pointer;
   user-select: none;
+  transform-origin: top right;
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
 }
-#alproOfflineBadge.is-on { display: inline-flex; }
+#alproOfflineBadge.is-on {
+  display: inline-flex;
+  animation: alproBadgeIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  pointer-events: auto;
+}
+#alproOfflineBadge.is-out {
+  display: inline-flex;
+  animation: alproBadgeOut 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+@keyframes alproBadgeIn {
+  0% { opacity: 0; transform: scale(0.45); }
+  55% { opacity: 1; transform: scale(1.08); }
+  78% { transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes alproBadgeOut {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(0.4); }
+}
 #alproOfflineBadge .dot {
   width: 7px; height: 7px; border-radius: 50%;
   background: #e11d48;
@@ -381,22 +405,6 @@ button.delete-button-art:hover .trash-svg {
   70% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
   100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
 }
-#alproOfflineHist {
-  position: fixed;
-  top: 52px;
-  right: 12px;
-  width: min(320px, calc(100vw - 24px));
-  max-height: min(420px, 70vh);
-  z-index: 9999;
-  display: none;
-  flex-direction: column;
-  background: var(--bg-card, #fff);
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
-  overflow: hidden;
-}
-
 #alproOfflineBadge.is-sync {
   color: #1d4ed8;
   background: color-mix(in srgb, #2563eb 10%, #fff);
@@ -413,31 +421,123 @@ button.delete-button-art:hover .trash-svg {
   70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
   100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
 }
-
-#alproOfflineHist.is-open { display: flex; }
+#alproOfflineHist {
+  position: fixed;
+  top: 52px;
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(420px, 70vh);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card, #fff);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-12px) scale(0.98);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.32s;
+}
+#alproOfflineHist.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+}
+#alproOfflineHist.is-closing {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.98);
+  pointer-events: none;
+  visibility: visible;
+}
 #alproOfflineHist .oh-head {
   display: flex; align-items: center; justify-content: space-between;
   padding: 11px 14px; border-bottom: 1px solid #e2e8f0;
   font-size: 0.78rem; font-weight: 800; color: #0f172a;
 }
+#alproOfflineHist .oh-head .oh-min {
+  border: none; background: transparent; cursor: pointer;
+  font-size: 0.85rem; color: #64748b; padding: 4px 6px; border-radius: 8px;
+}
+#alproOfflineHist .oh-head .oh-min:hover { background: #f1f5f9; color: #0f172a; }
 #alproOfflineHist .oh-list {
   overflow-y: auto; padding: 8px; flex: 1;
 }
 #alproOfflineHist .oh-item {
+  position: relative;
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 9px 10px; border-radius: 10px;
+  padding: 10px 12px; border-radius: 10px;
   font-size: 0.75rem; color: #334155;
   background: #f8fafc; margin-bottom: 6px;
+  overflow: hidden;
 }
+#alproOfflineHist .oh-item .oh-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #16a34a 24%, transparent) 0%,
+    color-mix(in srgb, #22c55e 40%, transparent) 55%,
+    color-mix(in srgb, #4ade80 50%, transparent) 100%
+  );
+  /* sin transition CSS de width: lo anima JS frame a frame (fluido real) */
+  overflow: hidden;
+}
+#alproOfflineHist .oh-item .oh-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 42%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 58%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  opacity: 0;
+}
+#alproOfflineHist .oh-item.uploading .oh-fill::after {
+  opacity: 1;
+  animation: alproOhShimmer 1.15s linear infinite;
+}
+#alproOfflineHist .oh-item.done .oh-fill::after {
+  opacity: 0;
+  animation: none;
+}
+@keyframes alproOhShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+#alproOfflineHist .oh-item > *:not(.oh-fill) { position: relative; z-index: 1; }
 #alproOfflineHist .oh-item.done { background: color-mix(in srgb, #16a34a 8%, #f8fafc); }
 #alproOfflineHist .oh-check {
   width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;
   border-radius: 50%; border: 2px solid #cbd5e1;
   display: flex; align-items: center; justify-content: center;
   transition: all 0.35s ease;
+  background: #fff;
 }
+#alproOfflineHist .oh-item.uploading .oh-check {
+  border-color: #16a34a;
+  border-top-color: transparent;
+  animation: alproOhSpin 0.7s linear infinite;
+}
+@keyframes alproOhSpin { to { transform: rotate(360deg); } }
 #alproOfflineHist .oh-item.done .oh-check {
   border-color: #16a34a; background: #16a34a; color: #fff;
+  animation: none;
 }
 #alproOfflineHist .oh-check svg { width: 11px; height: 11px; opacity: 0; }
 #alproOfflineHist .oh-item.done .oh-check svg { opacity: 1; }
@@ -445,6 +545,33 @@ button.delete-button-art:hover .trash-svg {
 #alproOfflineHist .oh-empty {
   padding: 22px 14px; text-align: center; color: #94a3b8; font-size: 0.78rem;
 }
+#alproOfflineHist .oh-foot {
+  padding: 10px 12px; border-top: 1px solid #e2e8f0;
+  display: none; gap: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#alproOfflineHist .oh-foot.is-on {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+#alproOfflineHist .oh-foot.is-fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+#alproOfflineHist .oh-foot button {
+  flex: 1; border: none; border-radius: 10px; padding: 10px 12px;
+  font-weight: 700; font-size: 0.78rem; cursor: pointer;
+}
+#alproOfflineHist .oh-foot .oh-close {
+  background: #0f172a; color: #fff;
+}
+#alproOfflineHist .oh-foot .oh-close:disabled {
+  opacity: 0.45; cursor: not-allowed;
+}
+
 #alproOrdenPill .op-label {
   color: color-mix(in srgb, var(--primary, #1e3a8a) 55%, #64748b);
   font-weight: 600;
@@ -7625,9 +7752,12 @@ tbody.animar-entrada {
 <div id="alproOfflineHist" aria-live="polite">
   <div class="oh-head">
     <span>Movimientos offline</span>
-    <button type="button" onclick="if(window.alproOfflineHistToggle)alproOfflineHistToggle(false)" style="border:none;background:transparent;cursor:pointer;font-size:1rem;color:#64748b;">✕</button>
+    <button type="button" class="oh-min" title="Minimizar" onclick="if(window.alproOfflineHistToggle)alproOfflineHistToggle(false)">–</button>
   </div>
   <div class="oh-list" id="alproOfflineHistList"></div>
+  <div class="oh-foot" id="alproOfflineHistFoot">
+    <button type="button" class="oh-close" id="alproOfflineCloseBtn" onclick="if(window.alproOfflineCerrarTodo)alproOfflineCerrarTodo()" disabled>Cerrar offline</button>
+  </div>
 </div>
 
 <div id="burbuja-chisme" class="burbuja-oculta">
@@ -7665,12 +7795,7 @@ tbody.animar-entrada {
         window.__alproPendientesNube = window.__alproPendientesNube || {};
         window.__alproSendTimers = window.__alproSendTimers || {};
         function alproIsOnline() {
-            try {
-              // Si el badge offline está activo, confiar en eso (móvil a veces miente con onLine)
-              var badge = document.getElementById('alproOfflineBadge');
-              if (badge && badge.classList.contains('is-on') && !badge.classList.contains('is-sync')) return false;
-              return navigator.onLine !== false;
-            } catch (e) { return true; }
+            try { return navigator.onLine !== false; } catch (e) { return true; }
         }
         function alproOfflineQueueLoad() {
             try {
@@ -7712,8 +7837,10 @@ tbody.animar-entrada {
             // tope cola
             if (arr.length > 80) arr.length = 80;
             alproOfflineQueueSave(arr);
+            try { window.__alproOfflineSessionActive = true; window.__alproOfflineAllowHide = false; } catch (eS) {}
             try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (eB) {}
             try { if (typeof alproOfflineHistRender === 'function') alproOfflineHistRender(); } catch (eR) {}
+            try { if (typeof alproOfflineHistToggle === 'function') alproOfflineHistToggle(true); } catch (eT) {}
             return row;
         }
         window.alproOfflineDetectAction = alproOfflineDetectAction;
@@ -19291,8 +19418,18 @@ function alproOfflineHistToggle(force) {
   var panel = document.getElementById('alproOfflineHist');
   if (!panel) return;
   var open = (force === true) ? true : (force === false) ? false : !panel.classList.contains('is-open');
-  panel.classList.toggle('is-open', open);
-  if (open) alproOfflineHistRender();
+  if (open) {
+    panel.classList.remove('is-closing');
+    panel.classList.add('is-open');
+    alproOfflineHistRender();
+  } else {
+    // Minimizar (slide up) — la pastilla sigue si la sesión offline está activa
+    panel.classList.add('is-closing');
+    panel.classList.remove('is-open');
+    setTimeout(function () {
+      try { panel.classList.remove('is-closing'); } catch (e) {}
+    }, 320);
+  }
 }
 window.alproOfflineHistToggle = alproOfflineHistToggle;
 
@@ -19319,62 +19456,112 @@ function alproOfflinePendingCount() {
 function alproOfflineRefreshBadge() {
   var badge = document.getElementById('alproOfflineBadge');
   if (!badge) return;
-  var offline = (typeof alproIsOnline === 'function') ? !alproIsOnline() : false;
+  var offline = false;
+  try { offline = (navigator.onLine === false); } catch (e) {}
   var pending = alproOfflinePendingCount();
+  var doneOpen = !!(window.__alproOfflineSessionActive && (window.__alproOfflineDone || []).length && pending === 0);
   var label = badge.querySelector('span:not(.dot)');
-  if (offline) {
+  var show = offline || pending > 0 || doneOpen;
+  if (show) {
+    badge.classList.remove('is-out');
+    if (!badge.classList.contains('is-on')) {
+      // re-trigger zoom-in
+      void badge.offsetWidth;
+    }
     badge.classList.add('is-on');
+  }
+  if (offline) {
     badge.classList.remove('is-sync');
     if (label) label.textContent = pending ? ('Sistema offline · ' + pending) : 'Sistema offline';
   } else if (pending > 0) {
-    badge.classList.add('is-on');
     badge.classList.add('is-sync');
     if (label) label.textContent = 'Sincronizando · ' + pending;
-  } else {
+  } else if (doneOpen) {
+    badge.classList.add('is-sync');
+    if (label) label.textContent = 'Listo · revisá historial';
+  } else if (!window.__alproOfflineSessionActive) {
     badge.classList.remove('is-on');
     badge.classList.remove('is-sync');
     if (label) label.textContent = 'Sistema offline';
   }
+  var foot = document.getElementById('alproOfflineHistFoot');
+  var btn = document.getElementById('alproOfflineCloseBtn');
+  if (foot) {
+    var showFoot = pending === 0 && (window.__alproOfflineDone || []).length > 0 && window.__alproOfflineSessionActive;
+    foot.classList.toggle('is-on', !!showFoot);
+  }
+  if (btn) btn.disabled = !(pending === 0 && (window.__alproOfflineDone || []).length > 0);
 }
 window.alproOfflineRefreshBadge = alproOfflineRefreshBadge;
+
+
+function alproOfflineAnimateFill(el, fromPct, toPct, ms) {
+  return new Promise(function (resolve) {
+    if (!el) { resolve(); return; }
+    var from = Math.max(0, Math.min(100, fromPct));
+    var to = Math.max(0, Math.min(100, toPct));
+    var dur = Math.max(120, ms || 800);
+    var t0 = performance.now();
+    el.style.width = from + '%';
+    function easeOut(p) { return 1 - Math.pow(1 - p, 2.6); }
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var v = from + (to - from) * easeOut(p);
+      el.style.width = v + '%';
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        el.style.width = to + '%';
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+window.alproOfflineAnimateFill = alproOfflineAnimateFill;
 
 function alproOfflineHistRender() {
   var list = document.getElementById('alproOfflineHistList');
   if (!list) return;
   var arr = (typeof alproOfflineQueueLoad === 'function') ? alproOfflineQueueLoad() : [];
   var done = window.__alproOfflineDone || [];
-  // pendientes primero, luego sincronizados recientes
   var pending = arr.filter(function (x) { return x && x._offlineStatus !== 'synced'; });
   var rows = pending.concat(done);
   if (!rows.length) {
     list.innerHTML = '<div class="oh-empty">No hay movimientos offline.</div>';
+    alproOfflineRefreshBadge();
     return;
   }
   var checkSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg>';
   list.innerHTML = rows.map(function (r) {
-    var isDone = r._offlineStatus === 'synced';
+    var st = r._offlineStatus || 'pending';
+    var isDone = st === 'synced';
+    var isUp = st === 'uploading';
     var act = alproOfflineActionLabel(r._offlineAction || (typeof alproOfflineDetectAction === 'function' ? alproOfflineDetectAction(r) : 'sync'));
-    var st = isDone ? 'Listo en Sheets' : 'Pendiente de subir';
+    var stTxt = isDone ? 'Subido a Sheets' : (isUp ? 'Subiendo…' : 'Pendiente de subir');
     var when = '';
     try {
       var d = new Date(r._offlineTs || Date.now());
       when = d.toLocaleString('es-GT', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
     } catch (e) {}
-    return '<div class="oh-item' + (isDone ? ' done' : '') + '">' +
+    var cls = 'oh-item' + (isDone ? ' done' : '') + (isUp ? ' uploading' : '');
+    return '<div class="' + cls + '" data-oid="' + String(r._offlineId || r.orden || '').replace(/"/g, '') + '">' +
+      '<div class="oh-fill" style="width:' + (isDone ? '100%' : '0%') + ';"></div>' +
       '<div class="oh-check">' + checkSvg + '</div>' +
       '<div><div><strong>Orden No. ' + String(r.orden || '—') + '</strong></div>' +
-      '<div class="oh-meta">' + act + ' · ' + st + (when ? ' · ' + when : '') + '</div></div></div>';
+      '<div class="oh-meta">' + act + ' · ' + stTxt + (when ? ' · ' + when : '') + '</div></div></div>';
   }).join('');
+  alproOfflineRefreshBadge();
 }
 window.alproOfflineHistRender = alproOfflineHistRender;
 
 function alproOfflineSetUI(offline) {
+  if (offline) window.__alproOfflineSessionActive = true;
   alproOfflineRefreshBadge();
   try {
     if (offline && typeof showToast === 'function') {
       if (!window.__alproOfflineToastShown) {
         window.__alproOfflineToastShown = true;
-        showToast('📡 Sistema offline · podés seguir ingresando; se sincroniza al volver', 'warning');
+        showToast('📡 Sistema offline · podés seguir trabajando; al volver se sube todo', 'warning');
       }
     } else if (!offline) {
       window.__alproOfflineToastShown = false;
@@ -19382,83 +19569,278 @@ function alproOfflineSetUI(offline) {
   } catch (e) {}
 }
 
-async function alproOfflineFlushQueue() {
-  if (typeof alproIsOnline === 'function' && !alproIsOnline()) return;
-  var arr = alproOfflineQueueLoad();
-  if (!arr.length) return;
+function alproOfflineCerrarTodo() {
+  if (alproOfflinePendingCount() > 0) return;
+  var foot = document.getElementById('alproOfflineHistFoot');
+  var panel = document.getElementById('alproOfflineHist');
+  var badge = document.getElementById('alproOfflineBadge');
+  // 1) fade del botón
+  if (foot) {
+    foot.classList.add('is-fading');
+  }
+  setTimeout(function () {
+    if (foot) {
+      foot.classList.remove('is-on');
+      foot.classList.remove('is-fading');
+    }
+    // 2) historial slide up
+    if (panel) {
+      panel.classList.add('is-closing');
+      panel.classList.remove('is-open');
+    }
+    setTimeout(function () {
+      if (panel) panel.classList.remove('is-closing');
+      // 3) pastilla bounce + zoom out
+      if (badge) {
+        badge.classList.remove('is-on');
+        badge.classList.add('is-out');
+        setTimeout(function () {
+          try { badge.classList.remove('is-out'); } catch (e) {}
+        }, 450);
+      }
+      window.__alproOfflineAllowHide = true;
+      window.__alproOfflineSessionActive = false;
+      window.__alproOfflineDone = [];
+      try { localStorage.removeItem('alpro_offline_done'); } catch (e) {}
+      try {
+        var left = (alproOfflineQueueLoad() || []).filter(function (x) { return x && x._offlineStatus !== 'synced'; });
+        alproOfflineQueueSave(left);
+      } catch (e2) {}
+      try { if (typeof showToast === 'function') showToast('✅ Historial offline cerrado'); } catch (e3) {}
+    }, 300);
+  }, 280);
+}
+window.alproOfflineCerrarTodo = alproOfflineCerrarTodo;
+
+function alproOfflineEnsureLocalRow(item) {
   try {
-    if (typeof showToast === 'function') showToast('🌐 Estamos de nuevo en línea · sincronizando…');
+    if (!item || item.orden == null) return;
+    if (!Array.isArray(datosLocales)) datosLocales = [];
+    var key = String(item.orden).trim().toUpperCase();
+    var idx = -1;
+    for (var i = 0; i < datosLocales.length; i++) {
+      if (datosLocales[i] && String(datosLocales[i].orden).trim().toUpperCase() === key) {
+        // prefer same uid if present
+        if (item.uid && datosLocales[i].uid && datosLocales[i].uid === item.uid) { idx = i; break; }
+        if (idx < 0) idx = i;
+      }
+    }
+    var copy = Object.assign({}, item);
+    delete copy._offlineStatus;
+    delete copy._offlineId;
+    delete copy._offlineTs;
+    delete copy._offlineAction;
+    if (idx >= 0) datosLocales[idx] = Object.assign({}, datosLocales[idx], copy);
+    else datosLocales.unshift(copy);
+    try { alproLSSetJSON('alpromeh_vFinal_v10', datosLocales); } catch (eS) {}
+    try { if (typeof renderTable === 'function') renderTable(); } catch (eR) {}
+    try { if (typeof actualizarContadores === 'function') actualizarContadores(); } catch (eC) {}
   } catch (e) {}
-  alproOfflineHistToggle(true);
+}
+
+async function alproOfflinePostItem(item) {
+  var body = JSON.stringify(item);
+  var url = (typeof URL_SCRIPT !== 'undefined') ? URL_SCRIPT : '';
+  if (!url) throw new Error('Sin URL_SCRIPT');
+  // 1) fetch text/plain (Apps Script friendly)
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: body,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      keepalive: true
+    });
+    return true;
+  } catch (e1) {}
+  // 2) sendBeacon
+  try {
+    if (navigator.sendBeacon) {
+      var ok = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+      if (ok) return true;
+    }
+  } catch (e2) {}
+  throw new Error('No se pudo enviar');
+}
+
+async function alproOfflineFlushQueue() {
+  if (window.__alproOfflineFlushRunning) return;
+  // online real del navegador (no el badge)
+  var navOnline = true;
+  try { navOnline = navigator.onLine !== false; } catch (e) {}
+  if (!navOnline) return;
+
+  var arr = alproOfflineQueueLoad().filter(function (x) {
+    return x && x._offlineStatus !== 'synced';
+  });
+  if (!arr.length) {
+    alproOfflineRefreshBadge();
+    return;
+  }
+
+  window.__alproOfflineFlushRunning = true;
+  window.__alproOfflineSessionActive = true;
+  window.__alproOfflineAllowHide = false;
   window.__alproOfflineDone = window.__alproOfflineDone || [];
+
+  try {
+    if (typeof showToast === 'function') showToast('🌐 En línea · subiendo movimientos offline…');
+  } catch (e) {}
+
+  alproOfflineHistToggle(true);
+
   var left = [];
   for (var i = 0; i < arr.length; i++) {
     var item = arr[i];
     if (!item) continue;
+    // UI: pending → uploading; barra 0%→92% en paralelo al POST (fluido continuo)
+    item._offlineStatus = 'uploading';
     try {
-      // reusa envío normal (ya online)
-      if (typeof alproEnviarOrdenNube === 'function') {
-        // marcar temporalmente online path
-        var key = String(item.orden).trim().toUpperCase();
-        var body = JSON.stringify(item);
-        window.__alproPendientesNube = window.__alproPendientesNube || {};
-        window.__alproPendientesNube[key] = body;
-        var okBeacon = false;
-        try {
-          if (navigator.sendBeacon) {
-            okBeacon = navigator.sendBeacon(URL_SCRIPT, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
-          }
-        } catch (eB) {}
-        if (!okBeacon) {
-          await fetch(URL_SCRIPT, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }).catch(function () {});
+      var all = alproOfflineQueueLoad().map(function (x) {
+        if (x && x._offlineId && item._offlineId && x._offlineId === item._offlineId) {
+          x._offlineStatus = 'uploading';
+        } else if (x && String(x.orden).trim().toUpperCase() === String(item.orden).trim().toUpperCase() && x._offlineStatus !== 'synced') {
+          x._offlineStatus = 'uploading';
         }
-        try { delete window.__alproPendientesNube[key]; } catch (eD) {}
-      }
+        return x;
+      });
+      alproOfflineQueueSave(all);
+    } catch (eU) {}
+    alproOfflineHistRender();
+    alproOfflineRefreshBadge();
+
+    alproOfflineEnsureLocalRow(item);
+
+    var fillEl = null;
+    try {
+      var rowEl = document.querySelector('#alproOfflineHistList .oh-item.uploading');
+      fillEl = rowEl ? rowEl.querySelector('.oh-fill') : null;
+      if (fillEl) fillEl.style.width = '0%';
+    } catch (eF) {}
+
+    // animación continua ~2.6s hasta 92% mientras sube
+    var animPromise = alproOfflineAnimateFill(fillEl, 0, 92, 2600);
+    try {
+      await alproOfflinePostItem(item);
+      // si el POST fue rápido, esperamos a que la barra no salte
+      await animPromise;
+      // remate fluido 92 → 100
+      await alproOfflineAnimateFill(fillEl, 92, 100, 380);
       item._offlineStatus = 'synced';
-      window.__alproOfflineDone.unshift(item);
-      // cap done list
-      if (window.__alproOfflineDone.length > 12) window.__alproOfflineDone.length = 12;
+      window.__alproOfflineDone.unshift(Object.assign({}, item));
+      if (window.__alproOfflineDone.length > 30) window.__alproOfflineDone.length = 30;
+      try { localStorage.setItem('alpro_offline_done', JSON.stringify(window.__alproOfflineDone)); } catch (eD) {}
+      // quitar de pendientes
+      try {
+        var rest = alproOfflineQueueLoad().filter(function (x) {
+          if (!x) return false;
+          if (item._offlineId && x._offlineId === item._offlineId) return false;
+          if (String(x.orden).trim().toUpperCase() === String(item.orden).trim().toUpperCase() && x._offlineStatus !== 'synced') return false;
+          return true;
+        });
+        alproOfflineQueueSave(rest);
+      } catch (eR) {}
       alproOfflineHistRender();
-      // pequeña pausa visual entre checks
-      await new Promise(function (r) { setTimeout(r, 420); });
+      alproOfflineRefreshBadge();
+      await new Promise(function (r) { setTimeout(r, 220); });
     } catch (eItem) {
+      item._offlineStatus = 'pending';
       left.push(item);
+      try {
+        var rest2 = alproOfflineQueueLoad().map(function (x) {
+          if (x && item._offlineId && x._offlineId === item._offlineId) x._offlineStatus = 'pending';
+          return x;
+        });
+        alproOfflineQueueSave(rest2);
+      } catch (eR2) {}
     }
   }
-  alproOfflineQueueSave(left);
+
+  // re-guardar fallidos
+  if (left.length) {
+    var cur = alproOfflineQueueLoad();
+    left.forEach(function (it) {
+      var k = String(it.orden).trim().toUpperCase();
+      var exists = cur.some(function (x) { return x && String(x.orden).trim().toUpperCase() === k && x._offlineStatus !== 'synced'; });
+      if (!exists) cur.unshift(it);
+    });
+    alproOfflineQueueSave(cur);
+  }
+
   alproOfflineHistRender();
-  try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (eB) {}
+  alproOfflineRefreshBadge();
+  try {
+    if (typeof renderTable === 'function') renderTable();
+    if (typeof actualizarContadores === 'function') actualizarContadores();
+  } catch (eT) {}
+
   try {
     if (typeof showToast === 'function') {
-      showToast(left.length ? ('⚠️ Quedaron ' + left.length + ' pendientes') : '✅ Cola offline sincronizada');
+      var pend = alproOfflinePendingCount();
+      showToast(pend ? ('⚠️ Quedaron ' + pend + ' pendientes de subir') : '✅ Movimientos offline subidos');
     }
   } catch (e2) {}
+
+  window.__alproOfflineFlushRunning = false;
 }
 window.alproOfflineFlushQueue = alproOfflineFlushQueue;
 
 (function alproOfflineBoot() {
+  document.addEventListener('click', function (ev) {
+    try {
+      var panel = document.getElementById('alproOfflineHist');
+      var badge = document.getElementById('alproOfflineBadge');
+      if (!panel || !panel.classList.contains('is-open')) return;
+      var tEl = ev.target;
+      if (panel.contains(tEl) || (badge && badge.contains(tEl))) return;
+      // solo minimizar
+      alproOfflineHistToggle(false);
+    } catch (e) {}
+  }, true);
+
+  try {
+    var rawDone = localStorage.getItem('alpro_offline_done');
+    if (rawDone) window.__alproOfflineDone = JSON.parse(rawDone) || [];
+  } catch (e) { window.__alproOfflineDone = []; }
+  if ((alproOfflinePendingCount() > 0) || ((window.__alproOfflineDone || []).length > 0 && alproOfflinePendingCount() > 0)) {
+    window.__alproOfflineSessionActive = true;
+  }
+
   function apply() {
-    var off = (typeof alproIsOnline === 'function') ? !alproIsOnline() : false;
+    var off = false;
+    try { off = navigator.onLine === false; } catch (e) {}
     alproOfflineSetUI(off);
+    alproOfflineHistRender();
     if (!off) {
-      try { alproOfflineFlushQueue(); } catch (e) {}
-    } else {
-      try { alproOfflineHistRender(); } catch (e) {}
+      setTimeout(function () { alproOfflineFlushQueue(); }, 600);
     }
   }
   window.addEventListener('online', function () {
-    try {
-      if (typeof showToast === 'function') showToast('🌐 Estamos de nuevo en línea');
-    } catch (e) {}
-    try { if (typeof alproOfflineRefreshBadge === 'function') alproOfflineRefreshBadge(); } catch (e2) {}
-    try { if (typeof alproOfflineHistToggle === 'function') alproOfflineHistToggle(true); } catch (e3) {}
-    setTimeout(function () { alproOfflineFlushQueue(); }, 400);
+    try { if (typeof showToast === 'function') showToast('🌐 Estamos de nuevo en línea'); } catch (e) {}
+    window.__alproOfflineSessionActive = true;
+    window.__alproOfflineAllowHide = false;
+    alproOfflineRefreshBadge();
+    alproOfflineHistToggle(true);
+    setTimeout(function () { alproOfflineFlushQueue(); }, 500);
   });
   window.addEventListener('offline', function () {
+    window.__alproOfflineSessionActive = true;
+    window.__alproOfflineAllowHide = false;
     alproOfflineSetUI(true);
+    alproOfflineHistToggle(true);
   });
+  // Poll: móviles a veces no disparan online/offline
+  setInterval(function () {
+    try {
+      var off = navigator.onLine === false;
+      if (!off && alproOfflinePendingCount() > 0 && !window.__alproOfflineFlushRunning) {
+        alproOfflineFlushQueue();
+      }
+      alproOfflineRefreshBadge();
+    } catch (e) {}
+  }, 4000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
-  else setTimeout(apply, 300);
+  else setTimeout(apply, 400);
 })();
 
 window.alproGenerarCodigoSN = alproGenerarCodigoSN;
@@ -19884,10 +20266,10 @@ async function validarYPasarAlPaso2() {
         btnSiguiente.innerHTML = textoOriginal;
       }
       if (localHit) {
-        if (typeof showToast === 'function') showToast('📡 Offline · esta OC. ya está en tu lista local', 'warning');
+        if (typeof showToast === 'function') showToast('📡 Offline · Esta Orden ya está en la lista', 'warning');
         // mostrar modal mínimo vía flujo normal no disponible; igual dejar pasar con aviso
       } else {
-        if (typeof showToast === 'function') showToast('📡 Offline · no se pudo verificar en Sheets; seguí con cuidado', 'warning');
+        if (typeof showToast === 'function') showToast('📡 Offline · No se pudo verificar en el sistema; sigue con cuidado', 'warning');
       }
       cambiarPaso(2);
       try { if (typeof alproOrdenPillActualizar === 'function') alproOrdenPillActualizar(); } catch (eP) {}
